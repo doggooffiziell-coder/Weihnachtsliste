@@ -134,10 +134,10 @@
   .hole { position: absolute; top: 11px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--night); box-shadow: 0 0 0 4px var(--kraft-2); }
 
   .pic {
-    position: relative; aspect-ratio: 1 / 1; border-radius: 10px; background: #dccaa6; overflow: hidden; margin-bottom: 14px;
+    position: relative; aspect-ratio: 3 / 4; border-radius: 10px; background: #dccaa6; overflow: hidden; margin-bottom: 14px;
     display: grid; place-items: center;
   }
-  .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; filter: brightness(.93); transition: transform .6s var(--ease-out); }
+  .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; display: block; filter: brightness(.93); transition: transform .6s var(--ease-out); }
   .tag:hover .pic img { transform: scale(1.03); }
   .pic svg { width: 46%; height: auto; }
   .pic .loading { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.25) 50%, transparent 70%) #d4c09a; background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
@@ -520,6 +520,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const safeUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
 // Shops liefern oft Mini-Vorschaubilder (z. B. Zalando imwidth=156) -> grössere Version anfordern
+// Preis immer mit Euro-Zeichen anzeigen ("35,99" -> "35,99 €")
+const euro = (p) => { p = (p || "").trim(); return p && /[0-9]/.test(p) && !/€|eur/i.test(p) ? p + " €" : p; };
 function hiRes(u) {
   const s = safeUrl(u); if (!s) return "";
   try {
@@ -633,7 +635,7 @@ function render() {
         <div class="pic">${pic}</div>
         <h3>${esc(w.titel)}</h3>
         ${w.notiz ? `<p class="note">${esc(w.notiz)}</p>` : ""}
-        ${(w.preis || link) ? `<div class="meta"><span class="price">${esc(w.preis || "")}</span>${link ? `<a class="shop" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Zum Shop ${I.ext}</a>` : ""}</div>` : ""}
+        ${(w.preis || link) ? `<div class="meta"><span class="price">${esc(euro(w.preis))}</span>${link ? `<a class="shop" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Zum Shop ${I.ext}</a>` : ""}</div>` : ""}
         ${action}
         ${w.bestellt ? `<span class="stamp${w.id === freshId ? " fresh" : ""}">Besorgt</span>` : ""}
       </div>
