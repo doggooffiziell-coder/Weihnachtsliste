@@ -126,19 +126,19 @@
     padding: 30px 18px 18px; transform: rotate(var(--r, 0deg)); transform-origin: 50% -38px;
     transition: transform .5s var(--spring), background .4s;
   }
-  .tag:hover .tag-body { animation: swing 1.4s ease-in-out; }
+  .tag:hover .tag-body { animation: swing 1.6s ease-in-out; }
   @keyframes swing {
-    0% { transform: rotate(var(--r)); } 25% { transform: rotate(calc(var(--r) + 4deg)); }
-    55% { transform: rotate(calc(var(--r) - 2.5deg)); } 80% { transform: rotate(calc(var(--r) + 1deg)); } 100% { transform: rotate(var(--r)); }
+    0% { transform: rotate(var(--r)); } 35% { transform: rotate(calc(var(--r) + 1.2deg)); }
+    70% { transform: rotate(calc(var(--r) - .6deg)); } 100% { transform: rotate(var(--r)); }
   }
   .hole { position: absolute; top: 11px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--night); box-shadow: 0 0 0 4px var(--kraft-2); }
 
   .pic {
-    position: relative; aspect-ratio: 4 / 3; border-radius: 10px; background: #dccaa6; overflow: hidden; margin-bottom: 14px;
+    position: relative; aspect-ratio: 1 / 1; border-radius: 10px; background: #dccaa6; overflow: hidden; margin-bottom: 14px;
     display: grid; place-items: center;
   }
-  .pic img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; padding: 10px; transition: transform .6s var(--ease-out); }
-  .tag:hover .pic img { transform: scale(1.05); }
+  .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; filter: brightness(.93); transition: transform .6s var(--ease-out); }
+  .tag:hover .pic img { transform: scale(1.03); }
   .pic svg { width: 46%; height: auto; }
   .pic .loading { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.25) 50%, transparent 70%) #d4c09a; background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
   @keyframes shimmer { to { background-position: -200% 0; } }
@@ -254,10 +254,11 @@
   .field input:focus, .field textarea:focus { outline: none; border-color: var(--gold); }
   .field textarea { resize: vertical; min-height: 70px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .preview { aspect-ratio: 4/3; border-radius: 12px; background: #dccaa6; display: grid; place-items: center; overflow: hidden; margin-bottom: 8px; position: relative; }
-  .preview img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; padding: 10px; }
+  .preview { aspect-ratio: 1/1; max-width: 240px; border-radius: 12px; background: #dccaa6; display: grid; place-items: center; overflow: hidden; margin-bottom: 8px; position: relative; }
+  .preview img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
   .preview svg { width: 34%; }
   .hint { font-size: .8rem; color: var(--muted); margin: 0 0 14px; }
+  .warn { margin: 8px 0 0; font-size: .85rem; line-height: 1.4; color: var(--night); background: var(--gold); border-radius: 10px; padding: 9px 12px; }
   .linkbtn { background: none; border: 0; color: var(--gold); font-weight: 600; cursor: pointer; padding: 0; font-size: .85rem; }
   .switch { display: flex; align-items: center; gap: 12px; cursor: pointer; margin: 6px 0 22px; user-select: none; }
   .switch input { display: none; }
@@ -399,6 +400,7 @@
     <div class="field"><label for="f_kat">Kategorie</label>
       <div class="cats" id="catChips"></div>
       <input id="f_kat" maxlength="40" placeholder="Eigene Kategorie schreiben, z. B. Technik">
+      <p class="warn" id="katWarn" hidden>Kategorien werden noch nicht gespeichert: In Supabase fehlt die Kategorie-Spalte. Einmal <b>kategorien.sql</b> im SQL Editor ausführen.</p>
     </div>
     <div class="field"><label for="f_link">Link zum Shop</label><input id="f_link" type="url" placeholder="https://…"></div>
     <div class="preview" id="preview"></div>
@@ -481,7 +483,8 @@ function supabaseApi() {
     mark: (id, status, von) => rpc("wunsch_markieren", { wunsch_id: id, status, von: von || "" }),
     checkPw: (pw) => rpc("admin_pruefen", { p: pw }),
     save: (pw, w) => rpc("wunsch_speichern", { p: pw, w }),
-    remove: (pw, id) => rpc("wunsch_loeschen", { p: pw, wunsch_id: id })
+    remove: (pw, id) => rpc("wunsch_loeschen", { p: pw, wunsch_id: id }),
+    async hasKategorie() { const r = await fetch(`${base}/wuensche?select=kategorie&limit=1`, { headers }); return r.ok; }
   };
 }
 
@@ -507,7 +510,8 @@ function demoApi() {
       else d.push({ ...w, id: Date.now(), bestellt: false, bestellt_von: null, erstellt: new Date().toISOString() });
       store(d);
     },
-    async remove(pw, id) { need(pw); store(load().filter(x => x.id !== id)); }
+    async remove(pw, id) { need(pw); store(load().filter(x => x.id !== id)); },
+    async hasKategorie() { return true; }
   };
 }
 
@@ -515,6 +519,21 @@ function demoApi() {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const safeUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
+// Shops liefern oft Mini-Vorschaubilder (z. B. Zalando imwidth=156) -> grössere Version anfordern
+function hiRes(u) {
+  const s = safeUrl(u); if (!s) return "";
+  try {
+    const x = new URL(s), q = x.searchParams;
+    for (const p of ["imwidth", "width", "w"]) {
+      const v = Number(q.get(p));
+      if (v && v < 700) {
+        q.set(p, "900");
+        for (const hp of ["height", "h"]) { const hv = Number(q.get(hp)); if (hv) q.set(hp, String(Math.round(hv * 900 / v))); }
+      }
+    }
+    return x.href;
+  } catch { return s; }
+}
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const GIFT = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="26" width="44" height="30" rx="3" fill="#b8453c"/><rect x="6" y="18" width="52" height="11" rx="3" fill="#cc5a4f"/><rect x="28" y="18" width="8" height="38" fill="#d9b25f"/><path d="M32 18c-4-9-15-11-15-4s9 4 15 4zm0 0c4-9 15-11 15-4s-9 4-15 4z" fill="none" stroke="#d9b25f" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
@@ -599,8 +618,8 @@ function render() {
   const shown = wishes.filter(w => filter === "alle" || (filter === "offen" ? !w.bestellt : w.bestellt));
   let k = 0;
   const tagHtml = (w) => {
-    const link = safeUrl(w.link), bild = safeUrl(w.bild);
-    const r = ((w.id * 37) % 7 - 3) * 0.55;
+    const link = safeUrl(w.link), bild = hiRes(w.bild);
+    const r = ((w.id * 37) % 5 - 2) * 0.3;
     const isNew = !seen.has(w.id);
     const pic = bild ? `<img src="${esc(bild)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=GIFT">` : GIFT;
     const action = w.bestellt
@@ -716,7 +735,7 @@ async function fetchImage(url) {
 }
 let autoImg = "";
 function showPreview(src, loading) {
-  $("preview").innerHTML = loading ? `<div class="loading"></div>` : src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML=GIFT">` : GIFT;
+  $("preview").innerHTML = loading ? `<div class="loading"></div>` : src ? `<img src="${esc(hiRes(src))}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML=GIFT">` : GIFT;
 }
 async function previewFromLink() {
   const own = safeUrl($("f_bild").value.trim());
@@ -896,6 +915,7 @@ countdown(); setInterval(countdown, 1000);
 moveSlider(); addEventListener("resize", moveSlider);
 document.fonts?.ready.then(moveSlider);
 refresh();
+api.hasKategorie().then(ok => { $("katWarn").hidden = ok; }).catch(() => {});
 setInterval(() => { if (!document.hidden) refresh(true); }, 20000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(true); });
 </script>
