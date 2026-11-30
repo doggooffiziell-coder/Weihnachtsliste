@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weihnachtsliste</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='12' width='24' height='17' rx='2' fill='%23b8453c'/%3E%3Crect x='2' y='8' width='28' height='6' rx='2' fill='%23c9553f'/%3E%3Crect x='14' y='8' width='4' height='21' fill='%23d9b45a'/%3E%3C/svg%3E">
+<style>
+  /* ================= EINSTELLUNGEN ================= */
+  /* Supabase-Daten stehen weiter unten im Script (KONFIG). */
+
+  :root {
+    --bg: #121714;
+    --surface: #1a211d;
+    --surface-2: #222b26;
+    --line: #2c3631;
+    --text: #e4dfd3;
+    --muted: #96a097;
+    --red: #b8453c;
+    --red-hover: #c9554b;
+    --gold: #d1ae5c;
+    --green: #6f9a78;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  a { color: inherit; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+
+  /* Kopf */
+  header { margin-bottom: 32px; }
+  .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400; font-size: clamp(2.2rem, 6vw, 3.2rem);
+    line-height: 1.05; margin: 0; letter-spacing: -0.01em;
+  }
+  h1 em { font-style: italic; color: var(--red); }
+  .countdown { color: var(--muted); font-size: .95rem; padding-bottom: 4px; }
+  .countdown b { font-family: Georgia, serif; font-weight: 400; font-size: 2rem; color: var(--gold); line-height: 1; margin-right: 6px; }
+  .intro { color: var(--muted); margin: 14px 0 0; max-width: 52ch; }
+
+  .progress { margin-top: 28px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: .9rem; color: var(--muted); margin-bottom: 8px; }
+  .bar { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--green); transition: width .4s ease; }
+
+  /* Filter */
+  .filters { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin: 32px 0 8px; }
+  .filters button {
+    background: none; border: 0; padding: 10px 0; cursor: pointer; color: var(--muted);
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .filters button.active { color: var(--text); border-bottom-color: var(--red); }
+  .filters button:hover { color: var(--text); }
+
+  /* Liste */
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  li.item {
+    display: grid; grid-template-columns: 76px 1fr auto; gap: 18px; align-items: center;
+    padding: 18px 0; border-bottom: 1px solid var(--line);
+  }
+  .thumb {
+    width: 76px; height: 76px; border-radius: 8px; background: var(--surface-2);
+    display: grid; place-items: center; overflow: hidden;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb svg { width: 34px; height: 34px; }
+  .info { min-width: 0; }
+  .title-row { display: flex; align-items: center; gap: 8px; }
+  .title { font-size: 1.08rem; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+  .star { width: 16px; height: 16px; flex: none; }
+  .note { color: var(--muted); font-size: .93rem; margin: 2px 0 0; overflow-wrap: anywhere; }
+  .meta { display: flex; gap: 14px; align-items: center; margin-top: 6px; font-size: .93rem; }
+  .price { color: var(--gold); font-variant-numeric: tabular-nums; }
+  .meta a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .meta a:hover { color: var(--text); border-color: var(--muted); }
+
+  .actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .btn {
+    border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; white-space: nowrap;
+    background: var(--red); color: #f3eee4; font-weight: 600; font-size: .93rem;
+  }
+  .btn:hover { background: var(--red-hover); }
+  .btn.ghost { background: var(--surface-2); color: var(--text); font-weight: 500; }
+  .btn.ghost:hover { background: var(--line); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .who { font-size: .85rem; color: var(--muted); }
+
+  /* besorgt */
+  li.item.done .thumb { opacity: .45; }
+  li.item.done .title { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); text-decoration-thickness: 2px; }
+  .status {
+    display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-weight: 600; font-size: .93rem;
+  }
+  .status svg { width: 16px; height: 16px; }
+  .undo { background: none; border: 0; color: var(--muted); font-size: .85rem; cursor: pointer; padding: 0; text-decoration: underline; text-decoration-color: var(--line); }
+  .undo:hover { color: var(--text); }
+
+  .admin-tools { display: flex; gap: 12px; }
+  .admin-tools button { background: none; border: 0; padding: 0; color: var(--muted); font-size: .85rem; cursor: pointer; }
+  .admin-tools button:hover { color: var(--text); }
+  .admin-tools button.del:hover { color: var(--red-hover); }
+
+  .empty { color: var(--muted); padding: 40px 0; text-align: center; }
+
+  /* Formular (Admin) */
+  .editor { background: var(--surface); border-radius: var(--radius); padding: 22px; margin: 28px 0 8px; }
+  .editor h2 { font-family: Georgia, serif; font-weight: 400; font-size: 1.4rem; margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid .full { grid-column: 1 / -1; }
+  label { display: block; font-size: .88rem; color: var(--muted); margin-bottom: 4px; }
+  input[type=text], input[type=url], input[type=password], textarea, select {
+    width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--red); outline-offset: -1px; border-color: transparent; }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: .95rem; margin: 0; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--red); }
+  .form-actions { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
+
+  footer { margin-top: 48px; display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: .85rem; flex-wrap: wrap; }
+  footer button { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0; font-size: .85rem; text-decoration: underline; text-decoration-color: var(--line); }
+  footer button:hover { color: var(--text); }
+
+  .notice { background: var(--surface); border-left: 3px solid var(--gold); padding: 10px 14px; border-radius: 6px; font-size: .9rem; color: var(--muted); margin-bottom: 24px; }
+
+  /* Dialog */
+  dialog { background: var(--surface); color: var(--text); border: 0; border-radius: var(--radius); padding: 24px; width: min(380px, 92vw); }
+  dialog::backdrop { background: rgba(5, 8, 6, .7); }
+  dialog h3 { margin: 0 0 6px; font-family: Georgia, serif; font-weight: 400; font-size: 1.35rem; }
+  dialog p { margin: 0 0 16px; color: var(--muted); font-size: .93rem; }
+  dialog .form-actions { justify-content: flex-start; flex-direction: row-reverse; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: var(--surface-2); padding: 10px 18px; border-radius: 8px; font-size: .93rem;
+    transition: opacity .2s, transform .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 560px) {
+    .wrap { padding-top: 32px; }
+    li.item { grid-template-columns: 60px 1fr; gap: 14px; }
+    .thumb { width: 60px; height: 60px; }
+    .actions { grid-column: 2; align-items: flex-start; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .grid { grid-template-columns: 1fr; }
+    .countdown { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="demoNotice" class="notice" hidden>
+    Demo-Modus: Supabase ist noch nicht eingetragen. Alles wird nur in diesem Browser gespeichert. Bearbeiten-Passwort im Demo: <b>demo</b>
+  </div>
+
+  <header>
+    <div class="top">
+      <h1>Weihnachts&shy;liste <em id="ownerName">von Linus</em></h1>
+      <div class="countdown" id="countdown"></div>
+    </div>
+    <p class="intro">Wenn du etwas besorgst, markier es hier, dann kommt nichts doppelt. Die Liste aktualisiert sich von selbst.</p>
+    <div class="progress">
+      <div class="progress-label"><span id="progressText">&nbsp;</span><span id="progressPct"></span></div>
+      <div class="bar"><span id="progressBar"></span></div>
+    </div>
+  </header>
+
+  <section id="editor" class="editor" hidden>
+    <h2 id="editorTitle">Neuer Wunsch</h2>
+    <form id="wishForm" autocomplete="off">
+      <div class="grid">
+        <div class="full"><label for="f_titel">Was?</label><input id="f_titel" type="text" required maxlength="120" placeholder="z. B. Kopfhörer"></div>
+        <div class="full"><label for="f_link">Link zum Shop</label><input id="f_link" type="url" placeholder="https://…"></div>
+        <div><label for="f_preis">Preis</label><input id="f_preis" type="text" maxlength="30" placeholder="z. B. 49,99 €"></div>
+        <div><label for="f_bild">Bild-Link (optional)</label><input id="f_bild" type="url" placeholder="https://…/bild.jpg"></div>
+        <div class="full"><label for="f_notiz">Notiz (Größe, Farbe, …)</label><textarea id="f_notiz" maxlength="300"></textarea></div>
+        <div class="full"><label class="check"><input id="f_prio" type="checkbox"> Herzenswunsch</label></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="submit" id="saveBtn">Speichern</button>
+        <button class="btn ghost" type="button" id="cancelEdit" hidden>Abbrechen</button>
+      </div>
+    </form>
+  </section>
+
+  <nav class="filters" id="filters">
+    <button data-f="alle" class="active">Alle</button>
+    <button data-f="offen">Noch offen</button>
+    <button data-f="besorgt">Besorgt</button>
+  </nav>
+
+  <ul class="list" id="list"></ul>
+  <div class="empty" id="empty" hidden></div>
+
+  <footer>
+    <span id="syncInfo"></span>
+    <button id="adminToggle">Bearbeiten</button>
+  </footer>
+</div>
+
+<!-- Dialog: besorgt -->
+<dialog id="claimDialog">
+  <form method="dialog" id="claimForm">
+    <h3>Besorgt?</h3>
+    <p id="claimText"></p>
+    <label for="claimName">Dein Name (optional)</label>
+    <input id="claimName" type="text" maxlength="40" placeholder="z. B. Oma">
+    <div class="form-actions" style="margin-top:16px">
+      <button class="btn" value="ok" type="submit">Ja, besorgt</button>
+      <button class="btn ghost" value="cancel" type="submit" formnovalidate>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog: Passwort -->
+<dialog id="pwDialog">
+  <form method="dialog" id="pwForm">
+    <h3>Bearbeiten</h3>
+    <p>Nur für den Besitzer der Liste.</p>
+    <label for="pwInput">Passwort</label>
+    <input id="pwInput" type="password">
+    <div class="form-actions" style="margin-top:16px">
+      <button class="btn" value="ok" type="submit">Weiter</button>
+      <button class="btn ghost" value="cancel" type="submit" formnovalidate>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= KONFIG =================
+   Nach dem Einrichten von Supabase hier eintragen (Project Settings → API).
+   Der "anon public" Key darf öffentlich sein, die Datenbank-Regeln schützen die Daten. */
+const KONFIG = {
+  SUPABASE_URL: "https://vwllrrbicefinpwjvwuw.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_1Ghjo389oaZqWTj8rshZ-w_-WDndzlT",     // öffentlicher Key
+  BESITZER: "Linus",
+  WEIHNACHTEN: "12-24"       // Monat-Tag
+};
+
+/* ================= Speicher ================= */
+const DEMO = !KONFIG.SUPABASE_URL || !KONFIG.SUPABASE_ANON_KEY;
+
+const api = DEMO ? demoApi() : supabaseApi();
+
+function supabaseApi() {
+  const base = KONFIG.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1";
+  const headers = { apikey: KONFIG.SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+  // Alte Keys (eyJ...) brauchen zusätzlich den Bearer-Header, neue (sb_publishable_...) nicht.
+  if (KONFIG.SUPABASE_ANON_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + KONFIG.SUPABASE_ANON_KEY;
+  async function rpc(name, body) {
+    const r = await fetch(`${base}/rpc/${name}`, { method: "POST", headers, body: JSON.stringify(body) });
+    if (!r.ok) {
+      let msg = "Fehler " + r.status;
+      try { const j = await r.json(); if (j.message) msg = j.message; } catch {}
+      throw new Error(msg);
+    }
+    const t = await r.text();
+    return t ? JSON.parse(t) : null;
+  }
+  return {
+    async list() {
+      const r = await fetch(`${base}/wuensche?select=*&order=prio.desc,erstellt.asc`, { headers });
+      if (!r.ok) throw new Error("Liste konnte nicht geladen werden (" + r.status + ")");
+      return r.json();
+    },
+    mark: (id, status, von) => rpc("wunsch_markieren", { wunsch_id: id, status, von: von || "" }),
+    checkPw: (pw) => rpc("admin_pruefen", { p: pw }),
+    save: (pw, w) => rpc("wunsch_speichern", { p: pw, w }),
+    remove: (pw, id) => rpc("wunsch_loeschen", { p: pw, wunsch_id: id })
+  };
+}
+
+function demoApi() {
+  const KEY = "weihnachtsliste-demo";
+  const seed = [
+    { id: 1, titel: "Kabellose Kopfhörer", link: "https://example.com", preis: "ca. 80 €", bild: "", notiz: "Am liebsten schwarz", prio: 1, bestellt: false, bestellt_von: null, erstellt: "2026-11-30T10:00:00Z" },
+    { id: 2, titel: "Lego Technic Set", link: "https://example.com", preis: "60 €", bild: "", notiz: "", prio: 0, bestellt: true, bestellt_von: "Mama", erstellt: "2026-11-30T10:01:00Z" },
+    { id: 3, titel: "Hoodie", link: "", preis: "40 €", bild: "", notiz: "Größe M, dunkelgrün oder grau", prio: 0, bestellt: false, bestellt_von: null, erstellt: "2026-11-30T10:02:00Z" }
+  ];
+  const load = () => JSON.parse(localStorage.getItem(KEY) || "null") || seed;
+  const store = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+  const need = (pw) => { if (pw !== "demo") throw new Error("Falsches Passwort"); };
+  return {
+    async list() { return load().slice().sort((a, b) => b.prio - a.prio || a.erstellt.localeCompare(b.erstellt)); },
+    async mark(id, status, von) {
+      const d = load(); const w = d.find(x => x.id === id);
+      if (w) { w.bestellt = status; w.bestellt_von = status ? (von || null) : null; }
+      store(d);
+    },
+    async checkPw(pw) { return pw === "demo"; },
+    async save(pw, w) {
+      need(pw); const d = load();
+      if (w.id) Object.assign(d.find(x => x.id === w.id), w);
+      else d.push({ ...w, id: Date.now(), bestellt: false, bestellt_von: null, erstellt: new Date().toISOString() });
+      store(d);
+    },
+    async remove(pw, id) { need(pw); store(load().filter(x => x.id !== id)); }
+  };
+}
+
+/* ================= Zustand ================= */
+let wishes = [];
+let filter = "alle";
+let adminPw = sessionStorage.getItem("wl-pw") || "";
+let editingId = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
+
+const ICON_GIFT = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#3a4740"/><rect x="3" y="9" width="26" height="6" rx="2" fill="#46554d"/><rect x="14" y="9" width="4" height="19" fill="#b8453c"/><path d="M16 9c-2-4-7-5-7-2s4 2 7 2zm0 0c2-4 7-5 7-2s-4 2-7 2z" fill="none" stroke="#b8453c" stroke-width="2"/></svg>`;
+const ICON_STAR = `<svg class="star" viewBox="0 0 16 16" aria-label="Herzenswunsch"><path d="M8 1.2l2 4.3 4.6.5-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.5z" fill="#d1ae5c"/></svg>`;
+const ICON_CHECK = `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#6f9a78"/><path d="M4.5 8.2l2.3 2.3 4.7-4.9" fill="none" stroke="#121714" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ================= Anzeige ================= */
+function render() {
+  const total = wishes.length;
+  const done = wishes.filter(w => w.bestellt).length;
+  $("progressText").textContent = total ? `${done} von ${total} besorgt` : "Noch keine Wünsche";
+  $("progressPct").textContent = total ? Math.round(done / total * 100) + " %" : "";
+  $("progressBar").style.width = total ? (done / total * 100) + "%" : "0";
+
+  const shown = wishes.filter(w => filter === "alle" || (filter === "offen" ? !w.bestellt : w.bestellt));
+  const isAdmin = !!adminPw;
+
+  $("list").innerHTML = shown.map(w => {
+    const link = safeUrl(w.link);
+    const bild = safeUrl(w.bild);
+    const thumb = bild ? `<img src="${esc(bild)}" alt="" loading="lazy" onerror="this.replaceWith(document.createRange().createContextualFragment(ICON_GIFT))">` : ICON_GIFT;
+    const status = w.bestellt
+      ? `<span class="status">${ICON_CHECK} Besorgt</span>
+         ${w.bestellt_von ? `<span class="who">von ${esc(w.bestellt_von)}</span>` : ""}
+         <button class="undo" data-act="undo" data-id="${w.id}">rückgängig</button>`
+      : `<button class="btn" data-act="claim" data-id="${w.id}">Ich besorg das</button>`;
+    const admin = isAdmin ? `<div class="admin-tools"><button data-act="edit" data-id="${w.id}">bearbeiten</button><button class="del" data-act="del" data-id="${w.id}">löschen</button></div>` : "";
+    return `<li class="item${w.bestellt ? " done" : ""}">
+      <div class="thumb">${thumb}</div>
+      <div class="info">
+        <div class="title-row"><h3 class="title">${esc(w.titel)}</h3>${w.prio > 0 ? ICON_STAR : ""}</div>
+        ${w.notiz ? `<p class="note">${esc(w.notiz)}</p>` : ""}
+        <div class="meta">
+          ${w.preis ? `<span class="price">${esc(w.preis)}</span>` : ""}
+          ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Zum Shop ↗</a>` : ""}
+        </div>
+      </div>
+      <div class="actions">${status}${admin}</div>
+    </li>`;
+  }).join("");
+
+  const empty = $("empty");
+  empty.hidden = shown.length > 0;
+  empty.textContent = !total ? (isAdmin ? "Trag oben deinen ersten Wunsch ein." : "Hier steht noch nichts.")
+    : filter === "offen" ? "Alles besorgt. Respekt." : "Noch nichts besorgt.";
+
+  $("editor").hidden = !isAdmin;
+  $("adminToggle").textContent = isAdmin ? "Bearbeiten beenden" : "Bearbeiten";
+}
+
+function countdown() {
+  const now = new Date();
+  const [m, d] = KONFIG.WEIHNACHTEN.split("-").map(Number);
+  let target = new Date(now.getFullYear(), m - 1, d);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (today > target) target = new Date(now.getFullYear() + 1, m - 1, d);
+  const days = Math.round((target - today) / 86400000);
+  $("countdown").innerHTML = days === 0 ? `<b>Heute</b>ist Bescherung` : `<b>${days}</b>${days === 1 ? "Tag" : "Tage"} bis Heiligabend`;
+}
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+async function refresh(silent) {
+  try {
+    wishes = await api.list();
+    render();
+    $("syncInfo").textContent = (DEMO ? "Demo · " : "") + "Stand " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  } catch (e) {
+    if (!silent) toast(e.message);
+    $("syncInfo").textContent = "Keine Verbindung";
+  }
+}
+
+/* ================= Aktionen ================= */
+$("list").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const id = Number(b.dataset.id);
+  const w = wishes.find(x => x.id === id); if (!w) return;
+  try {
+    if (b.dataset.act === "claim") {
+      $("claimText").textContent = `„${w.titel}“ wird für alle als besorgt markiert.`;
+      $("claimName").value = localStorage.getItem("wl-name") || "";
+      $("claimDialog").showModal();
+      $("claimDialog").onclose = async () => {
+        if ($("claimDialog").returnValue !== "ok") return;
+        const name = $("claimName").value.trim();
+        if (name) localStorage.setItem("wl-name", name);
+        await api.mark(id, true, name); toast("Markiert. Danke!"); refresh();
+      };
+    } else if (b.dataset.act === "undo") {
+      if (!confirm(`„${w.titel}“ wieder als offen markieren?`)) return;
+      await api.mark(id, false, ""); toast("Wieder offen"); refresh();
+    } else if (b.dataset.act === "edit") {
+      editingId = id;
+      $("f_titel").value = w.titel; $("f_link").value = w.link || ""; $("f_preis").value = w.preis || "";
+      $("f_bild").value = w.bild || ""; $("f_notiz").value = w.notiz || ""; $("f_prio").checked = w.prio > 0;
+      $("editorTitle").textContent = "Wunsch bearbeiten"; $("cancelEdit").hidden = false;
+      $("editor").scrollIntoView({ behavior: "smooth" }); $("f_titel").focus();
+    } else if (b.dataset.act === "del") {
+      if (!confirm(`„${w.titel}“ löschen?`)) return;
+      await api.remove(adminPw, id); toast("Gelöscht"); refresh();
+    }
+  } catch (err) { toast(err.message); }
+});
+
+function resetForm() {
+  editingId = null; $("wishForm").reset();
+  $("editorTitle").textContent = "Neuer Wunsch"; $("cancelEdit").hidden = true;
+}
+$("cancelEdit").onclick = resetForm;
+
+$("wishForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const w = {
+    titel: $("f_titel").value.trim(), link: $("f_link").value.trim(), preis: $("f_preis").value.trim(),
+    bild: $("f_bild").value.trim(), notiz: $("f_notiz").value.trim(), prio: $("f_prio").checked ? 1 : 0
+  };
+  if (!w.titel) return;
+  if (editingId) w.id = editingId;
+  $("saveBtn").disabled = true;
+  try { await api.save(adminPw, w); toast(editingId ? "Gespeichert" : "Hinzugefügt"); resetForm(); refresh(); }
+  catch (err) { toast(err.message); }
+  finally { $("saveBtn").disabled = false; }
+});
+
+$("adminToggle").onclick = () => {
+  if (adminPw) { adminPw = ""; sessionStorage.removeItem("wl-pw"); resetForm(); render(); return; }
+  $("pwInput").value = ""; $("pwDialog").showModal();
+};
+$("pwDialog").addEventListener("close", async () => {
+  if ($("pwDialog").returnValue !== "ok") return;
+  const pw = $("pwInput").value;
+  try {
+    if (await api.checkPw(pw)) { adminPw = pw; sessionStorage.setItem("wl-pw", pw); render(); toast("Bearbeiten an"); }
+    else toast("Falsches Passwort");
+  } catch (err) { toast(err.message); }
+});
+
+$("filters").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.f;
+  [...$("filters").children].forEach(x => x.classList.toggle("active", x === b));
+  render();
+});
+
+/* ================= Start ================= */
+$("ownerName").textContent = "von " + KONFIG.BESITZER;
+$("demoNotice").hidden = !DEMO;
+countdown();
+refresh();
+setInterval(() => { if (!document.hidden) refresh(true); }, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(true); });
+</script>
+</body>
+</html>

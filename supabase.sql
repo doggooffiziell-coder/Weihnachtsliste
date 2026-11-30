@@ -1,0 +1,72 @@
+-- Weihnachtsliste: einmal im Supabase SQL Editor ausführen.
+-- VORHER unten 'DEIN-PASSWORT' durch dein eigenes Bearbeiten-Passwort ersetzen!
+
+create table if not exists wuensche (
+  id bigint generated always as identity primary key,
+  titel text not null check (char_length(titel) <= 120),
+  link text,
+  preis text,
+  bild text,
+  notiz text,
+  prio int not null default 0,
+  bestellt boolean not null default false,
+  bestellt_von text,
+  erstellt timestamptz not null default now()
+);
+
+-- Passwort liegt in einer Tabelle, die von aussen niemand lesen kann.
+create table if not exists admin_passwort (pw text not null);
+
+alter table wuensche enable row level security;
+alter table admin_passwort enable row level security;
+
+-- Jeder darf die Liste lesen, aber nicht direkt ändern.
+drop policy if exists "alle lesen" on wuensche;
+create policy "alle lesen" on wuensche for select to anon, authenticated using (true);
+
+delete from admin_passwort;
+insert into admin_passwort (pw) values ('DEIN-PASSWORT');
+
+-- Passwort prüfen
+create or replace function admin_pruefen(p text) returns boolean
+language sql security definer set search_path = public as $$
+  select exists (select 1 from admin_passwort where pw = p);
+$$;
+
+-- Besorgt / wieder offen: darf jeder (nur diese zwei Felder)
+create or replace function wunsch_markieren(wunsch_id bigint, status boolean, von text)
+returns void language sql security definer set search_path = public as $$
+  update wuensche
+     set bestellt = status,
+         bestellt_von = case when status then nullif(left(trim(von), 40), '') else null end
+   where id = wunsch_id;
+$$;
+
+-- Wunsch anlegen oder ändern: nur mit Passwort
+create or replace function wunsch_speichern(p text, w jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not admin_pruefen(p) then raise exception 'Falsches Passwort'; end if;
+  if (w->>'id') is null then
+    insert into wuensche (titel, link, preis, bild, notiz, prio)
+    values (left(w->>'titel', 120), w->>'link', left(w->>'preis', 30), w->>'bild', left(w->>'notiz', 300), coalesce((w->>'prio')::int, 0));
+  else
+    update wuensche set
+      titel = left(w->>'titel', 120), link = w->>'link', preis = left(w->>'preis', 30),
+      bild = w->>'bild', notiz = left(w->>'notiz', 300), prio = coalesce((w->>'prio')::int, 0)
+    where id = (w->>'id')::bigint;
+  end if;
+end;
+$$;
+
+-- Wunsch löschen: nur mit Passwort
+create or replace function wunsch_loeschen(p text, wunsch_id bigint)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not admin_pruefen(p) then raise exception 'Falsches Passwort'; end if;
+  delete from wuensche where id = wunsch_id;
+end;
+$$;
+
+grant execute on function admin_pruefen(text), wunsch_markieren(bigint, boolean, text),
+  wunsch_speichern(text, jsonb), wunsch_loeschen(text, bigint) to anon;
