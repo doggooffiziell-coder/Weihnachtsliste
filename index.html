@@ -121,6 +121,10 @@
   main { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 30px 24px 120px; }
   .bar { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 26px; }
   h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4.5vw, 2.8rem); margin: 0; line-height: 1; }
+  .sum { margin: 12px 0 0; color: var(--muted); font-size: .95rem; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; }
+  .sum b { font-family: var(--hand); font-size: 1.9rem; font-weight: 700; color: var(--gold); line-height: 1; margin-left: 4px; }
+  .sum .open b { color: var(--text); font-size: 1.5rem; }
+  .sum small { font-size: .8rem; opacity: .8; }
   h2 em { color: var(--gold); }
   .filters { display: flex; gap: 6px; background: rgba(255,255,255,.04); padding: 5px; border-radius: 14px; position: relative; }
   .filters button {
@@ -396,7 +400,10 @@
 
 <main id="wuensche">
   <div class="bar">
-    <h2>Die <em>Wünsche</em></h2>
+    <div>
+      <h2>Die <em>Wünsche</em></h2>
+      <p class="sum" id="sum" hidden></p>
+    </div>
     <nav class="filters" id="filters">
       <span class="slider" id="slider"></span>
       <button data-f="alle" class="active">Alle <i id="cAll"></i></button>
@@ -551,6 +558,27 @@ const safeUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.p
 // Shops liefern oft Mini-Vorschaubilder (z. B. Zalando imwidth=156) -> grössere Version anfordern
 // Preis immer mit Euro-Zeichen anzeigen ("35,99" -> "35,99 €")
 const euro = (p) => { p = (p || "").trim(); return p && /[0-9]/.test(p) && !/€|eur/i.test(p) ? p + " €" : p; };
+// Preis aus Freitext lesen: "35,99", "ca. 80 €", "1.299,00 €", "49.99" -> Zahl (oder null)
+function priceNum(p) {
+  const m = String(p || "").match(/\d[\d.\s]*(?:,\d{1,2})?/); if (!m) return null;
+  let s = m[0].replace(/\s/g, "");
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (!/\.\d{1,2}$/.test(s)) s = s.replace(/\./g, "");
+  const n = parseFloat(s); return isFinite(n) ? n : null;
+}
+const fmtEuro = (n) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+function renderSum(list) {
+  const el = $("sum");
+  const priced = list.filter(w => priceNum(w.preis) !== null);
+  if (!priced.length) { el.hidden = true; return; }
+  const total = priced.reduce((s, w) => s + priceNum(w.preis), 0);
+  const open = priced.filter(w => !w.bestellt).reduce((s, w) => s + priceNum(w.preis), 0);
+  const missing = list.length - priced.length;
+  el.hidden = false;
+  el.innerHTML = `<span>${katFilter ? esc(katFilter) + " zusammen" : "Alles zusammen"}<b>${fmtEuro(total)}</b></span>` +
+    (open !== total ? `<span class="open">noch offen<b>${fmtEuro(open)}</b></span>` : "") +
+    (missing ? `<small>${missing} ohne Preis</small>` : "");
+}
 function hiRes(u) {
   const s = safeUrl(u); if (!s) return "";
   try {
@@ -754,6 +782,7 @@ function render() {
 
   const isAdmin = !!adminPw;
   renderCatFilter();
+  renderSum(wishes.filter(w => !katFilter || catOf(w) === katFilter));
   const shown = wishes.filter(w => (filter === "alle" || (filter === "offen" ? !w.bestellt : w.bestellt)) && (!katFilter || catOf(w) === katFilter));
   let k = 0;
   const tagHtml = (w) => {
