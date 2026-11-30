@@ -87,14 +87,33 @@
   /* Baum */
   .tree-wrap { position: relative; justify-self: center; text-align: center; animation: fade 1.1s .25s both; }
   .tree { width: min(300px, 70vw); height: auto; overflow: visible; }
-  .tree .bauble { transform-box: fill-box; transform-origin: center; transition: fill .5s; }
-  .tree .bauble.on { animation: pop .6s var(--spring) both; }
-  @keyframes pop { 0% { transform: scale(.2); } 100% { transform: scale(1); } }
+  .tree { width: min(330px, 72vw); }
+  /* Lichterkette: Birnchen blinken versetzt */
+  .tree .bulb { animation: blink 2.4s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+  /* Kugeln = Wünsche */
+  .tree .bb { cursor: pointer; }
+  .tree .swing { transform-box: fill-box; transform-origin: 50% 0%; animation: sway 3.6s ease-in-out infinite; }
+  @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  .tree .ball { transition: fill .5s, stroke .5s; }
+  .tree .bb:hover .ball, .tree .bb:focus .ball { stroke: var(--text); stroke-width: 2; stroke-dasharray: none; }
+  .tree .fill-in { transform-box: fill-box; transform-origin: center; animation: pop .7s var(--spring) both; }
+  @keyframes pop { 0% { transform: scale(.1); } 100% { transform: scale(1); } }
+  .tree .gift.new { transform-box: fill-box; transform-origin: 50% 100%; animation: drop .7s var(--spring) both; }
+  @keyframes drop { 0% { transform: translateY(-40px) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
   .tree .topstar { transform-box: fill-box; transform-origin: center; transition: fill .6s; }
-  .tree .topstar.on { fill: var(--gold); animation: spin 1.2s var(--ease-out) both; }
+  .tree .topstar.on { fill: var(--gold); animation: spin 1.2s var(--ease-out) both, twinkleStar 3s 1.2s ease-in-out infinite; }
   @keyframes spin { from { transform: rotate(-144deg) scale(.4); } to { transform: none; } }
-  .tree .garland { stroke-dasharray: 4 7; animation: march 12s linear infinite; }
-  @keyframes march { to { stroke-dashoffset: -110; } }
+  @keyframes twinkleStar { 50% { transform: scale(1.12) rotate(8deg); } }
+  .tree-tip {
+    position: absolute; z-index: 4; pointer-events: none; transform: translate(-50%, calc(-100% - 12px)); opacity: 0;
+    background: var(--kraft); color: var(--ink); border-radius: 10px; padding: 7px 12px; font-size: .85rem; font-weight: 600;
+    white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; transition: opacity .15s;
+  }
+  .tree-tip.show { opacity: 1; }
+  .tree-tip small { display: block; font-family: var(--hand); font-size: 1.05rem; font-weight: 500; color: var(--ink-soft); line-height: 1; }
+  .tag.flash .tag-body { animation: flash 1.4s ease-out; }
+  @keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--gold); } 100% { box-shadow: 0 0 0 4px transparent; } }
   .tree-label { margin-top: 10px; font-family: var(--hand); font-size: 1.6rem; color: var(--text); line-height: 1.1; }
   .tree-label small { display: block; font-family: var(--sans); font-size: .85rem; color: var(--muted); margin-top: 4px; }
 
@@ -303,7 +322,7 @@
     .scene-inner { grid-template-columns: 1fr; text-align: left; padding: 40px 22px 190px; gap: 26px; }
     .hills { height: 30%; }
     .tree-wrap { order: -1; justify-self: start; display: flex; align-items: center; gap: 16px; text-align: left; }
-    .tree { width: 120px; }
+    .tree { width: 150px; }
     .moon { width: 46px; height: 46px; top: 3%; right: 6%; }
     .countdown { gap: 8px; }
     .cd-box { min-width: 0; flex: 1; padding: 10px 8px 8px; }
@@ -340,16 +359,18 @@
     </div>
 
     <div class="tree-wrap">
-      <svg class="tree" id="tree" viewBox="0 0 200 250" aria-hidden="true">
-        <path d="M100 26 148 92H52z" fill="#2c5947"/>
-        <path d="M100 58 164 150H36z" fill="#2f604c"/>
-        <path d="M100 100 182 214H18z" fill="#336751"/>
-        <path d="M60 92l-8 0 48-66 4 6z M40 150h-4l64-92 3 6z M22 214h-4l82-114 3 6z" fill="#284f40"/>
-        <rect x="88" y="214" width="24" height="24" rx="2" fill="#6e4e32"/>
-        <path class="garland" d="M66 80 Q100 96 134 76 M52 128 Q100 150 148 124 M36 190 Q100 214 164 186" fill="none" stroke="#d9b25f" stroke-width="2.5" stroke-linecap="round"/>
+      <svg class="tree" id="tree" viewBox="0 0 240 300">
+        <defs><clipPath id="rightHalf"><rect x="120" y="0" width="120" height="300"/></clipPath></defs>
+        <ellipse cx="120" cy="284" rx="112" ry="11" fill="#1b2b2f"/>
+        <rect x="109" y="246" width="22" height="34" rx="2" fill="#6e4e32"/>
+        <rect x="120" y="246" width="11" height="34" fill="#5b3f28"/>
+        <g id="treeBody"></g>
+        <g id="lights"></g>
+        <g id="gifts"></g>
         <g id="baubles"></g>
-        <path class="topstar" id="topstar" d="M100 4l5.3 10.8 11.9 1.7-8.6 8.4 2 11.8L100 31.1l-10.6 5.6 2-11.8-8.6-8.4 11.9-1.7z" fill="#3e4f4a"/>
+        <path class="topstar" id="topstar" d="M120 6l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L120 34.7l-11.2 5.9 2.1-12.5-9.1-8.9 12.6-1.8z" fill="#3e4f4a"/>
       </svg>
+      <div class="tree-tip" id="treeTip"></div>
       <div class="tree-label" id="treeLabel"></div>
     </div>
   </div>
@@ -616,24 +637,110 @@ let freshId = null;
 const seen = new Set();
 
 /* ================= Baum ================= */
-const BAUBLES = [[100,56,"#b8453c"],[84,80,"#d9b25f"],[118,84,"#6f9bb3"],[70,124,"#d9b25f"],[100,114,"#b8453c"],[133,128,"#e3d3b0"],[56,182,"#6f9bb3"],[86,164,"#e3d3b0"],[116,178,"#b8453c"],[146,170,"#d9b25f"],[74,202,"#b8453c"],[128,204,"#6f9bb3"]];
-$("baubles").innerHTML = BAUBLES.map(([x, y], i) => `<circle class="bauble" data-i="${i}" cx="${x}" cy="${y}" r="7" fill="#3e4f4a"/>`).join("");
-let litBefore = -1;
-function updateTree(done, total) {
-  const lit = total ? Math.round(done / total * BAUBLES.length) : 0;
-  document.querySelectorAll(".bauble").forEach((b, i) => {
-    const on = i < lit;
-    b.setAttribute("fill", on ? BAUBLES[i][2] : "#3e4f4a");
-    if (on && litBefore >= 0 && i >= litBefore) { b.classList.remove("on"); void b.getBBox(); b.classList.add("on"); }
-    else if (on && litBefore < 0) { b.style.animationDelay = (600 + i * 90) + "ms"; b.classList.add("on"); }
-    if (!on) b.classList.remove("on");
+// Jede Kugel ist ein Wunsch: offen = leere Glaskugel, besorgt = bunt. Pro besorgtem Wunsch liegt ein Geschenk unterm Baum.
+const TIERS = [ // oben, unten, halbe Breite, Farbe links, Farbe rechts (unterste zuerst)
+  [145, 255, 112, "#2f604c", "#27513f"], [100, 205, 94, "#336751", "#2a5645"],
+  [60, 152, 72, "#376d56", "#2d5c49"], [28, 100, 48, "#3a7259", "#30604b"]
+];
+const SPOTS = [[120,64],[104,86],[138,90],[90,128],[124,120],[156,134],[70,142],[76,182],[108,172],[142,180],[172,190],[54,196],[60,236],[92,226],[126,238],[158,228],[190,240],[40,250]];
+const SPOT_ORDER = [8, 4, 13, 1, 16, 10, 6, 14, 2, 11, 5, 15, 0, 9, 3, 17, 7, 12];
+const BALL_COLORS = ["#b8453c", "#d9b25f", "#6f9bb3", "#e3d3b0", "#5f9a72"];
+const GIFTS = [[62,24,16,"#b8453c","#d9b25f"],[150,22,14,"#6f9bb3","#e3d3b0"],[88,16,12,"#d9b25f","#b8453c"],[172,26,20,"#e3d3b0","#b8453c"],[40,16,11,"#5f9a72","#e3d3b0"],[196,16,11,"#b8453c","#d9b25f"],[104,14,9,"#5f9a72","#d9b25f"]];
+
+(function buildTree() {
+  let body = "";
+  for (const [top, bot, half, cl, cr] of TIERS) {
+    const n = Math.max(4, Math.round(half / 14)), step = (half * 2) / n;
+    let d = `M120 ${top} L${120 + half} ${bot}`, snow = "";
+    for (let i = 0; i < n; i++) {
+      const x1 = 120 + half - i * step, x2 = x1 - step, mx = (x1 + x2) / 2;
+      d += ` Q${mx} ${bot + 10} ${x2} ${bot}`;
+      if (i % 2 === 0) snow += `<ellipse cx="${mx}" cy="${bot + 4}" rx="${step * .28}" ry="2.2" fill="#a9bab4"/>`;
+    }
+    d += " Z";
+    body += `<path d="${d}" fill="${cl}"/><path d="${d}" fill="${cr}" clip-path="url(#rightHalf)"/>${snow}`;
+  }
+  $("treeBody").innerHTML = body;
+
+  const wires = ["M86 72 Q120 98 152 80", "M62 122 Q120 152 174 128", "M42 178 Q120 214 196 182", "M30 230 Q120 266 210 234"];
+  $("lights").innerHTML = wires.map(d => `<path d="${d}" fill="none" stroke="#1c382e" stroke-width="1.2"/>`).join("");
+  const colors = ["#d9b25f", "#cc5a4f", "#e3d3b0", "#8fb4c6"];
+  let bulbs = "", k = 0;
+  $("lights").querySelectorAll("path").forEach(p => {
+    const len = p.getTotalLength();
+    for (let s = 6; s < len - 3; s += 13) {
+      const pt = p.getPointAtLength(s);
+      bulbs += `<circle class="bulb" cx="${pt.x.toFixed(1)}" cy="${(pt.y + 1.5).toFixed(1)}" r="2.4" fill="${colors[k % 4]}" style="animation-delay:${((k * 0.37) % 2.4).toFixed(2)}s"/>`;
+      k++;
+    }
   });
+  $("lights").insertAdjacentHTML("beforeend", bulbs);
+})();
+
+let treeSig = "", doneBefore = null;
+function updateTree(done, total) {
+  const list = wishes.slice().sort((a, b) => a.id - b.id).slice(0, SPOTS.length);
+  const sig = list.map(w => w.id + (w.bestellt ? "+" : "-")).join(",");
+  if (sig !== treeSig) {
+    treeSig = sig;
+    $("baubles").innerHTML = list.map((w, i) => {
+      const [x, y] = SPOTS[SPOT_ORDER[i]];
+      const fresh = w.bestellt && doneBefore && !doneBefore.has(w.id);
+      const ball = w.bestellt
+        ? `<circle class="ball${fresh ? " fill-in" : ""}" r="9.5" cy="2" fill="${BALL_COLORS[w.id % BALL_COLORS.length]}"/>
+           <path d="M-5.2 -0.8a6 6 0 0 1 5.4-3.8" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.6" stroke-linecap="round"/>`
+        : `<circle class="ball" r="9.5" cy="2" fill="rgba(204,177,133,.16)" stroke="#ccb185" stroke-width="1.6" stroke-dasharray="2.6 2.2"/>`;
+      return `<g class="bb" data-id="${w.id}" tabindex="0" transform="translate(${x} ${y})">
+        <g class="swing" style="animation-delay:-${((w.id * 0.7) % 3.6).toFixed(2)}s">
+          <line x1="0" y1="-13" x2="0" y2="-8" stroke="#a88b5e" stroke-width="1"/>
+          <rect x="-3" y="-9.5" width="6" height="3.5" rx="1" fill="#a88b5e"/>${ball}
+        </g></g>`;
+    }).join("");
+    const giftCount = Math.min(done, GIFTS.length);
+    const giftsBefore = doneBefore ? Math.min(doneBefore.size, GIFTS.length) : giftCount;
+    $("gifts").innerHTML = GIFTS.slice(0, giftCount).map(([x, w, h, c, r], i) => {
+      const y = 282 - h, cx = x + w / 2;
+      return `<g class="gift${i >= giftsBefore ? " new" : ""}">
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${c}"/>
+        <rect x="${cx - 1.5}" y="${y}" width="3" height="${h}" fill="${r}"/>
+        <rect x="${x}" y="${y + h * .35}" width="${w}" height="2.4" fill="${r}"/>
+        <path d="M${cx} ${y}c-2-4-6-4-6-1.5s4 1.5 6 1.5zm0 0c2-4 6-4 6-1.5s-4 1.5-6 1.5z" fill="none" stroke="${r}" stroke-width="1.6"/>
+      </g>`;
+    }).join("");
+  }
+  doneBefore = new Set(wishes.filter(w => w.bestellt).map(w => w.id));
   $("topstar").classList.toggle("on", total > 0 && done === total);
-  litBefore = lit;
   $("treeLabel").innerHTML = !total ? `Noch leer<small>Der Baum wartet auf Wünsche</small>`
-    : done === total ? `Alles besorgt!<small>${total} von ${total} Geschenken</small>`
-    : `${done} von ${total} besorgt<small>Jede besorgte Sache lässt eine Kugel leuchten</small>`;
+    : done === total ? `Alles besorgt!<small>Der Baum ist voll, Bescherung kann kommen</small>`
+    : `${done} von ${total} besorgt<small>Jede Kugel ist ein Wunsch. Bunte sind schon vergeben.</small>`;
 }
+
+// Kugel: Wunsch anzeigen, Klick springt zur Karte
+function showTip(bb) {
+  const w = wishes.find(x => x.id === Number(bb.dataset.id)); if (!w) return;
+  const r = bb.getBoundingClientRect(), wr = document.querySelector(".tree-wrap").getBoundingClientRect();
+  const tip = $("treeTip");
+  tip.innerHTML = `${esc(w.titel)}<small>${w.bestellt ? "Psst! Der Weihnachtsmann ist dran" : "noch offen, klick zum Ansehen"}</small>`;
+  tip.style.left = (r.left + r.width / 2 - wr.left) + "px";
+  tip.style.top = (r.top - wr.top) + "px";
+  tip.classList.add("show");
+}
+$("baubles").addEventListener("mouseover", e => { const bb = e.target.closest(".bb"); if (bb) showTip(bb); });
+$("baubles").addEventListener("mouseout", e => { if (!e.relatedTarget?.closest?.(".bb")) $("treeTip").classList.remove("show"); });
+$("baubles").addEventListener("focusin", e => { const bb = e.target.closest(".bb"); if (bb) showTip(bb); });
+$("baubles").addEventListener("focusout", () => $("treeTip").classList.remove("show"));
+function jumpToWish(id) {
+  $("treeTip").classList.remove("show");
+  filter = "alle"; katFilter = null;
+  document.querySelectorAll(".filters button").forEach(x => x.classList.toggle("active", x.dataset.f === "alle"));
+  moveSlider(); render();
+  const card = document.querySelector(`.tag[data-id="${id}"]`); if (!card) return;
+  card.classList.add("in");
+  card.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+  card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+}
+$("baubles").addEventListener("click", e => { const bb = e.target.closest(".bb"); if (bb) jumpToWish(Number(bb.dataset.id)); });
+$("baubles").addEventListener("keydown", e => { const bb = e.target.closest(".bb"); if (bb && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); jumpToWish(Number(bb.dataset.id)); } });
 
 /* ================= Anzeige ================= */
 function render() {
