@@ -196,6 +196,25 @@
   .tools button.del:hover { background: var(--red); color: #fff; }
   .tools svg { width: 15px; height: 15px; }
 
+  /* Kategorien */
+  .group + .group { margin-top: 64px; }
+  .group-title {
+    display: flex; align-items: center; gap: 12px; margin: 0 0 6px;
+    font-family: var(--serif); font-weight: 400; font-size: 1.7rem; color: var(--text);
+  }
+  .group-title svg { width: 34px; height: 34px; flex: none; }
+  .group-title i { font-style: normal; font-family: var(--hand); font-size: 1.5rem; color: var(--gold); }
+  .group-title::after { content: ""; flex: 1; height: 2px; margin-left: 8px; background: repeating-linear-gradient(90deg, #2a3d41 0 8px, transparent 8px 14px); }
+
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .cats button {
+    border: 2px solid transparent; background: var(--night); color: var(--text); border-radius: 10px; padding: 7px 12px;
+    cursor: pointer; font-size: .88rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: border-color .2s, background .2s, transform .2s var(--spring);
+  }
+  .cats button svg { width: 18px; height: 18px; }
+  .cats button:hover { transform: translateY(-2px); }
+  .cats button.on { border-color: var(--gold); background: rgba(217,178,95,.12); }
+
   .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
   .empty svg { width: 120px; margin-bottom: 14px; }
   .empty p { font-family: var(--hand); font-size: 1.7rem; color: var(--text); margin: 0; }
@@ -356,7 +375,7 @@
       <button data-f="besorgt">Besorgt <i id="cDone"></i></button>
     </nav>
   </div>
-  <ul class="tags" id="list"></ul>
+  <div id="list"></div>
   <div class="empty" id="empty" hidden></div>
 </main>
 
@@ -377,6 +396,10 @@
   </h3>
   <form id="wishForm" autocomplete="off">
     <div class="field"><label for="f_titel">Was wünschst du dir?</label><input id="f_titel" maxlength="120" required placeholder="z. B. Kopfhörer"></div>
+    <div class="field"><label for="f_kat">Kategorie</label>
+      <div class="cats" id="catChips"></div>
+      <input id="f_kat" maxlength="40" placeholder="Eigene Kategorie schreiben, z. B. Technik">
+    </div>
     <div class="field"><label for="f_link">Link zum Shop</label><input id="f_link" type="url" placeholder="https://…"></div>
     <div class="preview" id="preview"></div>
     <p class="hint">Ohne eigenes Bild wird das Produktbild vom Link geholt. <button type="button" class="linkbtn" id="fetchImg">Jetzt holen</button></p>
@@ -463,12 +486,13 @@ function supabaseApi() {
 }
 
 function demoApi() {
-  const KEY = "weihnachtsliste-demo-v2";
+  const KEY = "weihnachtsliste-demo-v3";
   const seed = [
-    { id: 1, titel: "Kabellose Kopfhörer", link: "https://example.com", preis: "ca. 80 €", bild: "", notiz: "am liebsten schwarz", prio: 1, bestellt: false, bestellt_von: null, erstellt: "2026-11-30T10:00:00Z" },
+    { id: 1, titel: "Kabellose Kopfhörer", link: "https://example.com", preis: "ca. 80 €", bild: "", notiz: "am liebsten schwarz", prio: 1, kategorie: "Technik", bestellt: false, bestellt_von: null, erstellt: "2026-11-30T10:00:00Z" },
     { id: 2, titel: "Lego Technic Set", link: "https://example.com", preis: "60 €", bild: "", notiz: "", prio: 0, bestellt: true, bestellt_von: "Mama", erstellt: "2026-11-30T10:01:00Z" },
-    { id: 3, titel: "Hoodie", link: "", preis: "40 €", bild: "", notiz: "Größe M, dunkelgrün oder grau", prio: 0, bestellt: false, bestellt_von: null, erstellt: "2026-11-30T10:02:00Z" },
-    { id: 4, titel: "Gaming-Maus", link: "https://example.com", preis: "50 €", bild: "", notiz: "", prio: 0, bestellt: false, bestellt_von: null, erstellt: "2026-11-30T10:03:00Z" }
+    { id: 3, titel: "Hoodie", link: "", preis: "40 €", bild: "", notiz: "Größe M, dunkelgrün oder grau", prio: 0, kategorie: "Kleidung", bestellt: false, bestellt_von: null, erstellt: "2026-11-30T10:02:00Z" },
+    { id: 4, titel: "Gaming-Maus", link: "https://example.com", preis: "50 €", bild: "", notiz: "", prio: 0, kategorie: "technik", bestellt: false, bestellt_von: null, erstellt: "2026-11-30T10:03:00Z" },
+    { id: 5, titel: "Sneaker", link: "", preis: "90 €", bild: "", notiz: "Größe 43", prio: 0, kategorie: "Schuhe", bestellt: false, bestellt_von: null, erstellt: "2026-11-30T10:04:00Z" }
   ];
   const load = () => JSON.parse(localStorage.getItem(KEY) || "null") || seed;
   const store = (d) => localStorage.setItem(KEY, JSON.stringify(d));
@@ -501,6 +525,41 @@ const I = {
   edit: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>`,
   del: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"/></svg>`
 };
+
+/* ================= Kategorien ================= */
+const FEST = ["Kleidung", "Schuhe"];
+const SONST = "Sonstiges";
+const norm = (s) => (s || "").trim().toLocaleLowerCase("de");
+// gleiche Kategorie trotz anderer Schreibweise zusammenfassen ("kleidung" → "Kleidung")
+function catOf(w) {
+  const k = (w.kategorie || "").trim();
+  if (!k || norm(k) === norm(SONST)) return SONST;
+  return FEST.find(f => norm(f) === norm(k)) || (wishes.find(x => norm(x.kategorie) === norm(k))?.kategorie.trim()) || k;
+}
+function catSort(a, b) {
+  const rank = (c) => c === SONST ? 99 : FEST.indexOf(c) >= 0 ? FEST.indexOf(c) : 10;
+  return rank(a) - rank(b) || a.localeCompare(b, "de");
+}
+const CAT_ICONS = {
+  kleidung: `<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M12 5l-8 4 3 7 3-1.5V29h14V14.5l3 1.5 3-7-8-4c-.6 2.4-2.6 4-5 4s-4.4-1.6-5-4z" fill="#b8453c"/><path d="M12 5c.6 2.4 2.6 4 5 4s4.4-1.6 5-4" fill="none" stroke="#d9b25f" stroke-width="2"/></svg>`,
+  schuhe: `<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M4 22V11h7l2 4c3 1 7 2 11 2.5 3 .4 6 1.8 6 4.5v1H4z" fill="#ccb185"/><rect x="4" y="23" width="26" height="4" rx="1.5" fill="#e3d3b0"/><path d="M13 15l2-2M16 16l2-2M19 16.6l1.6-1.8" stroke="#3b2a1b" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  sonstiges: `<svg viewBox="0 0 34 34" aria-hidden="true"><rect x="6" y="14" width="22" height="15" rx="2" fill="#b8453c"/><rect x="4" y="10" width="26" height="6" rx="2" fill="#cc5a4f"/><rect x="15" y="10" width="4" height="19" fill="#d9b25f"/></svg>`,
+  eigen: `<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 8h13l11 11-10 10L8 18z" fill="#ccb185"/><circle cx="12" cy="13" r="2.4" fill="#0e181c"/><path d="M12 13C9 9 6 6 3 6" fill="none" stroke="#a88b5e" stroke-width="1.6"/></svg>`
+};
+const catIcon = (c) => CAT_ICONS[norm(c)] || CAT_ICONS.eigen;
+
+function renderCatChips() {
+  const eigene = [...new Set(wishes.map(w => catOf(w)).filter(c => c !== SONST && !FEST.includes(c)))].sort((a, b) => a.localeCompare(b, "de"));
+  const cur = norm($("f_kat").value);
+  $("catChips").innerHTML = [...FEST, ...eigene].map(c =>
+    `<button type="button" data-cat="${esc(c)}" class="${norm(c) === cur ? "on" : ""}">${catIcon(c)}${esc(c)}</button>`).join("");
+}
+$("catChips").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  $("f_kat").value = norm(b.dataset.cat) === norm($("f_kat").value) ? "" : b.dataset.cat;
+  renderCatChips();
+});
+$("f_kat").addEventListener("input", renderCatChips);
 
 /* ================= Zustand ================= */
 let wishes = [];
@@ -539,7 +598,7 @@ function render() {
   const isAdmin = !!adminPw;
   const shown = wishes.filter(w => filter === "alle" || (filter === "offen" ? !w.bestellt : w.bestellt));
   let k = 0;
-  $("list").innerHTML = shown.map((w) => {
+  const tagHtml = (w) => {
     const link = safeUrl(w.link), bild = safeUrl(w.bild);
     const r = ((w.id * 37) % 7 - 3) * 0.55;
     const isNew = !seen.has(w.id);
@@ -560,7 +619,18 @@ function render() {
         ${w.bestellt ? `<span class="stamp${w.id === freshId ? " fresh" : ""}">Besorgt</span>` : ""}
       </div>
     </li>`;
-  }).join("");
+  };
+
+  // Nach Kategorie gruppieren: Kleidung, Schuhe, dann eigene (A–Z), "Sonstiges" zuletzt
+  const groups = new Map();
+  shown.forEach(w => { const c = catOf(w); if (!groups.has(c)) groups.set(c, []); groups.get(c).push(w); });
+  const order = [...groups.keys()].sort(catSort);
+  const showHeads = order.length > 1 || (order.length === 1 && order[0] !== SONST);
+  $("list").innerHTML = order.map(c => `
+    <section class="group">
+      ${showHeads ? `<h3 class="group-title">${catIcon(c)}<span>${esc(c)}</span><i>${groups.get(c).length}</i></h3>` : ""}
+      <ul class="tags">${groups.get(c).map(tagHtml).join("")}</ul>
+    </section>`).join("");
   if (freshId) { document.querySelector(`.tag[data-id="${freshId}"]`)?.classList.add("fresh-shake"); freshId = null; }
 
   observeTags();
@@ -669,6 +739,7 @@ function openDrawer(w) {
   $("saveBtn").textContent = w ? "Speichern" : "Aufhängen";
   $("f_titel").value = w?.titel || ""; $("f_link").value = w?.link || ""; $("f_preis").value = w?.preis || "";
   $("f_bild").value = w?.bild || ""; $("f_notiz").value = w?.notiz || ""; $("f_prio").checked = (w?.prio || 0) > 0;
+  $("f_kat").value = w?.kategorie || ""; renderCatChips();
   showPreview(safeUrl(w?.bild || ""));
   $("drawer").classList.add("open"); $("overlay").classList.add("open");
   setTimeout(() => $("f_titel").focus(), 350);
@@ -683,7 +754,8 @@ $("wishForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const w = {
     titel: $("f_titel").value.trim(), link: $("f_link").value.trim(), preis: $("f_preis").value.trim(),
-    bild: $("f_bild").value.trim(), notiz: $("f_notiz").value.trim(), prio: $("f_prio").checked ? 1 : 0
+    bild: $("f_bild").value.trim(), notiz: $("f_notiz").value.trim(), prio: $("f_prio").checked ? 1 : 0,
+    kategorie: $("f_kat").value.trim()
   };
   if (!w.titel) return;
   $("saveBtn").disabled = true;
