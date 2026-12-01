@@ -313,6 +313,55 @@
   .empty svg { width: 120px; margin-bottom: 14px; }
   .empty p { font-family: var(--hand); font-size: 1.7rem; color: var(--text); margin: 0; }
 
+  /* ================= Nachricht an Linus ================= */
+  .post { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 20px 24px 40px; }
+  .post-lead { color: var(--muted); margin: 10px 0 26px; max-width: 52ch; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .card {
+    position: relative; display: grid; grid-template-columns: 1.6fr 1fr; gap: 0; max-width: 760px;
+    background: var(--kraft); color: var(--ink); border-radius: 16px; transform: rotate(-.6deg); transition: transform .5s var(--spring);
+  }
+  .card:focus-within { transform: rotate(0deg); }
+  .card-write { padding: 22px 22px 18px; border-right: 2px dashed rgba(59,42,27,.25); }
+  .card textarea {
+    width: 100%; border: 0; resize: vertical; min-height: 160px; background: transparent; color: var(--ink);
+    font-family: var(--hand); font-size: 1.5rem; line-height: 34px; padding: 0;
+    background-image: repeating-linear-gradient(transparent 0 33px, rgba(59,42,27,.2) 33px 34px);
+  }
+  .card textarea::placeholder { color: rgba(59,42,27,.45); }
+  .card textarea:focus, .card-from input:focus { outline: none; }
+  .card-from { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; border-top: 2px solid rgba(59,42,27,.18); padding-top: 8px; }
+  .card-from label { font-weight: 700; font-size: .9rem; }
+  .card-from input { flex: 1; border: 0; background: transparent; font-family: var(--hand); font-size: 1.45rem; color: var(--ink); padding: 2px 0; }
+  .card-side { padding: 18px 20px; display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .stamp-post { width: 74px; align-self: flex-end; transform: rotate(4deg); }
+  .card-to { flex: 1; display: flex; flex-direction: column; gap: 10px; font-family: var(--hand); }
+  .card-to span { font-size: 1.1rem; color: var(--ink-soft); }
+  .card-to b { font-size: 1.8rem; line-height: 1; border-bottom: 2px solid rgba(59,42,27,.25); padding-bottom: 4px; }
+  .card-to i { display: block; height: 2px; background: rgba(59,42,27,.25); margin-top: 18px; }
+  .card .claim { margin-top: 0; }
+  .sent-stamp {
+    position: absolute; left: 34%; top: 42%; pointer-events: none; opacity: 0;
+    font-family: var(--serif); font-weight: 600; font-size: 2rem; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--red); border: 4px solid var(--red); border-radius: 12px; padding: 4px 16px; mix-blend-mode: multiply;
+    transform: translate(-50%, -50%) rotate(-12deg);
+  }
+  .card.sent .sent-stamp { animation: stamp .55s cubic-bezier(.5, 0, .3, 1.4) both; }
+  .card.flying { animation: fly .9s .9s var(--ease-out) both; }
+  @keyframes fly { to { transform: translate(40px, -30px) rotate(4deg) scale(.92); opacity: 0; } }
+
+  .inbox { max-width: 760px; margin: 0 0 28px; }
+  .inbox h3 { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; margin: 0 0 12px; }
+  .inbox h3 i { font-style: normal; font-family: var(--hand); color: var(--gold); }
+  .msg { position: relative; background: #e6d7b8; color: var(--ink); border-radius: 12px; padding: 14px 48px 12px 18px; margin-bottom: 12px; }
+  .msg p { margin: 0; font-family: var(--hand); font-size: 1.35rem; line-height: 1.2; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg small { display: block; margin-top: 6px; color: var(--ink-soft); font-size: .8rem; }
+  .msg small b { font-family: var(--hand); font-size: 1.15rem; color: var(--red); }
+  .msg button { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 8px; background: rgba(59,42,27,.1); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+  .msg button:hover { background: var(--red); color: #fff; }
+  .msg button svg { width: 15px; height: 15px; }
+  .inbox .none { color: var(--muted); font-family: var(--hand); font-size: 1.3rem; margin: 0; }
+
   footer { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 30px 24px 50px; display: flex; justify-content: space-between; color: var(--muted); font-size: .85rem; gap: 16px; flex-wrap: wrap; }
   footer button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: .85rem; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
   footer button:hover { color: var(--text); }
@@ -465,6 +514,16 @@
     .drawer { width: 100vw; padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); }
     .drawer .save { position: sticky; bottom: 0; box-shadow: 0 -14px 18px var(--night-2); }
     .two { grid-template-columns: 1fr; gap: 0; }
+    .post { padding: 10px 16px 30px; }
+    .card { grid-template-columns: 1fr; transform: none; }
+    .card-write { border-right: 0; border-bottom: 2px dashed rgba(59,42,27,.25); padding: 18px 16px 14px; }
+    .card textarea { font-size: 1.35rem !important; }
+    .card-side { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 14px 16px 16px; }
+    .card-side .stamp-post { order: 2; width: 54px; align-self: center; }
+    .card-to { order: 1; flex: 1; gap: 4px; }
+    .card-to i { display: none; }
+    .card .claim { order: 3; flex-basis: 100%; font-size: 1rem !important; padding: 13px; }
+    .sent-stamp { left: 50%; top: 30%; font-size: 1.5rem; }
     .two .field:last-child label:first-child { display: none; }
     .preview { max-width: none; }
     dialog { padding: 24px 20px 20px; }
@@ -544,6 +603,44 @@
   <div id="list"></div>
   <div class="empty" id="empty" hidden></div>
 </main>
+
+<!-- Nachricht an Linus -->
+<section class="post" id="post">
+  <h2>Eine <em>Nachricht</em> für <span class="ownerName">Linus</span></h2>
+  <p class="post-lead">Schreib mir was. Lesen kann das nur ich, also keine Sorge, hier wird nichts verraten.</p>
+
+  <div class="inbox" id="inbox" hidden>
+    <h3>Deine Post <i id="inboxCount"></i></h3>
+    <div id="inboxList"></div>
+  </div>
+
+  <form class="card" id="postForm" autocomplete="off">
+    <div class="card-write">
+      <label class="sr" for="p_text">Deine Nachricht</label>
+      <textarea id="p_text" maxlength="1000" rows="5" required placeholder="Lieber Linus, …"></textarea>
+      <div class="card-from">
+        <label for="p_name">Von</label>
+        <input id="p_name" maxlength="40" placeholder="Mama, Papa, …">
+      </div>
+    </div>
+    <div class="card-side">
+      <svg class="stamp-post" viewBox="0 0 80 96" aria-hidden="true">
+        <path d="M4 0h72v96H4z" fill="#e6d7b8"/>
+        <path d="M0 4a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8" fill="var(--kraft)" transform="translate(4 0)"/>
+        <rect x="12" y="10" width="56" height="62" rx="3" fill="#183029"/>
+        <path d="M40 20l12 18h-6l9 14h-7l8 12H24l8-12h-7l9-14h-6z" fill="#336751"/>
+        <circle cx="40" cy="19" r="3" fill="#d9b25f"/>
+        <text x="40" y="86" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="11" fill="#3b2a1b">24 · 12</text>
+      </svg>
+      <div class="card-to"><span>An</span><b class="ownerName">Linus</b><i></i><i></i></div>
+      <button class="claim" type="submit" id="postSend">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 9.5 18 3l-5.5 15-3-6.5z"/><path d="M9.5 11.5 18 3"/></svg>
+        Abschicken
+      </button>
+    </div>
+    <div class="sent-stamp" aria-hidden="true">Verschickt!</div>
+  </form>
+</section>
 
 <footer>
   <span id="syncInfo"></span>
@@ -688,6 +785,10 @@ function supabaseApi() {
       const j = await r.json(); return Array.isArray(j[0]?.wert) ? j[0].wert : [];
     },
     saveOrder: (pw, order) => rpc("einstellung_speichern", { p: pw, k: "kategorien", v: order }),
+    // Nachrichten an Linus: jeder darf schreiben, lesen/löschen nur mit Passwort
+    sendMessage: (von, inhalt) => rpc("nachricht_senden", { von, inhalt }),
+    readMessages: (pw) => rpc("nachrichten_lesen", { p: pw }),
+    deleteMessage: (pw, id) => rpc("nachricht_loeschen", { p: pw, nachricht_id: id }),
     // Hochgeladene Bilder liegen in der Tabelle "bilder", der Wunsch speichert nur "upload:<id>"
     uploadImage: (pw, data) => rpc("bild_hochladen", { p: pw, bild_daten: data }),
     async getImages(ids) {
@@ -724,6 +825,13 @@ function demoApi() {
     async hasKategorie() { return true; },
     async getOrder() { return JSON.parse(localStorage.getItem(KEY + "-order") || "[]"); },
     async saveOrder(pw, order) { need(pw); localStorage.setItem(KEY + "-order", JSON.stringify(order)); },
+    async sendMessage(von, inhalt) {
+      const m = JSON.parse(localStorage.getItem(KEY + "-msg") || "[]");
+      m.unshift({ id: Date.now(), name: von || null, text: inhalt, erstellt: new Date().toISOString() });
+      localStorage.setItem(KEY + "-msg", JSON.stringify(m));
+    },
+    async readMessages(pw) { need(pw); return JSON.parse(localStorage.getItem(KEY + "-msg") || "[]"); },
+    async deleteMessage(pw, id) { need(pw); localStorage.setItem(KEY + "-msg", JSON.stringify(JSON.parse(localStorage.getItem(KEY + "-msg") || "[]").filter(x => x.id !== id))); },
     async uploadImage(pw, data) {
       need(pw); const imgs = JSON.parse(localStorage.getItem(KEY + "-img") || "{}");
       const id = Date.now(); imgs[id] = data; localStorage.setItem(KEY + "-img", JSON.stringify(imgs)); return id;
@@ -1311,7 +1419,7 @@ $("list").addEventListener("click", async (e) => {
 });
 
 $("adminToggle").onclick = () => {
-  if (adminPw) { adminPw = ""; sessionStorage.removeItem("wl-pw"); closeDrawer(); render(); return; }
+  if (adminPw) { adminPw = ""; sessionStorage.removeItem("wl-pw"); closeDrawer(); render(); loadInbox(); return; }
   $("pwInput").value = "";
   loginFlow();
 };
@@ -1319,7 +1427,7 @@ async function loginFlow() {
   if (await ask($("pwDialog")) !== "ok") return;
   const pw = $("pwInput").value;
   try {
-    if (await api.checkPw(pw)) { adminPw = pw; sessionStorage.setItem("wl-pw", pw); render(); toast("Bearbeiten an"); }
+    if (await api.checkPw(pw)) { adminPw = pw; sessionStorage.setItem("wl-pw", pw); render(); loadInbox(); toast("Bearbeiten an"); }
     else toast("Falsches Passwort");
   } catch (err) { toast(err.message); }
 }
@@ -1646,6 +1754,57 @@ const snowFx = { shake: null };
   list.addEventListener("touchstart", shakeFrom, { passive: true });
 })();
 
+/* ================= Nachricht an Linus ================= */
+$("postForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const inhalt = $("p_text").value.trim(), von = $("p_name").value.trim();
+  if (!inhalt) { $("p_text").focus(); return; }
+  const card = $("postForm"), btn = $("postSend");
+  btn.disabled = true;
+  try {
+    await api.sendMessage(von, inhalt);
+    if (von) localStorage.setItem("wl-name", von);
+    card.classList.add("sent");
+    const r = btn.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2);
+    toast("Verschickt! Danke für deine Nachricht");
+    if (!reduced) card.classList.add("flying");
+    setTimeout(() => {
+      card.classList.remove("sent", "flying");
+      $("p_text").value = "";
+      if (adminPw) loadInbox();
+    }, reduced ? 1200 : 2200);
+  } catch (err) {
+    toast(/nachricht_senden|schema cache/i.test(err.message) ? "Nachrichten gehen noch nicht: das SQL fehlt" : err.message);
+  } finally { btn.disabled = false; }
+});
+$("p_name").value = localStorage.getItem("wl-name") || "";
+
+// Postfach: nur im Bearbeiten-Modus sichtbar
+const I_DEL = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"/></svg>`;
+async function loadInbox() {
+  const box = $("inbox");
+  if (!adminPw) { box.hidden = true; return; }
+  box.hidden = false;
+  try {
+    const list = await api.readMessages(adminPw);
+    $("inboxCount").textContent = list.length || "";
+    $("inboxList").innerHTML = list.length ? list.map(m => `
+      <article class="msg">
+        <p>${esc(m.text)}</p>
+        <small>${m.name ? `von <b>${esc(m.name)}</b> · ` : ""}${new Date(m.erstellt).toLocaleString("de-DE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</small>
+        <button data-del="${m.id}" aria-label="Nachricht löschen">${I_DEL}</button>
+      </article>`).join("") : `<p class="none">Noch keine Post da.</p>`;
+  } catch (err) {
+    $("inboxCount").textContent = "";
+    $("inboxList").innerHTML = `<p class="none">${/nachrichten_lesen|schema cache/i.test(err.message) ? "Für die Post fehlt noch das SQL." : esc(err.message)}</p>`;
+  }
+}
+$("inboxList").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-del]"); if (!b) return;
+  if (!confirm("Diese Nachricht löschen?")) return;
+  try { await api.deleteMessage(adminPw, Number(b.dataset.del)); toast("Gelöscht"); loadInbox(); } catch (err) { toast(err.message); }
+});
+
 /* ================= Begrüßungsbrief ================= */
 // Kommt einmal pro Besuch (bis der Tab geschlossen wird), über den Fußbereich jederzeit wieder.
 function openLetter() {
@@ -1676,6 +1835,8 @@ if (!sessionStorage.getItem("wl-brief")) setTimeout(openLetter, 400);
 
 /* ================= Start ================= */
 $("ownerName").textContent = KONFIG.BESITZER;
+document.querySelectorAll(".ownerName").forEach(el => el.textContent = KONFIG.BESITZER);
+loadInbox();
 document.title = "Wunschzettel von " + KONFIG.BESITZER;
 $("demoNotice").hidden = !DEMO;
 countdown(); setInterval(countdown, 1000);
