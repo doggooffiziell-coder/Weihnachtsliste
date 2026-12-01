@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Linus' Wunschzettel</title>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e181c">
@@ -37,7 +37,7 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--night); color: var(--text); }
-  body { font: 16px/1.5 var(--sans); min-height: 100vh; overflow-x: hidden; }
+  body { font: 16px/1.5 var(--sans); min-height: 100vh; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
   a { color: inherit; }
   button, input, textarea { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
@@ -46,17 +46,31 @@
 
   /* ================= Szene oben ================= */
   .scene {
-    position: relative; min-height: min(720px, 92vh); overflow: hidden;
-    background: linear-gradient(var(--night) 0%, var(--night-2) 100%);
+    position: relative; min-height: min(780px, 96vh); overflow: hidden;
+    background: linear-gradient(#0a1317 0%, #0e1b20 45%, #15282e 100%);
     display: flex; align-items: center;
   }
-  .moon { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: #e6dcc4; top: 9%; right: 5%; opacity: .9; }
-  .moon::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--night); transform: translate(22px, -10px); }
+  .sky { position: absolute; inset: 0; pointer-events: none; }
   .stars span { position: absolute; width: 3px; height: 3px; background: #d8cfba; border-radius: 50%; animation: twinkle 4s ease-in-out infinite; }
   @keyframes twinkle { 0%, 100% { opacity: .2; } 50% { opacity: .9; } }
+  /* Vollmond mit Kratern und flachen Lichtringen */
+  .moon {
+    position: absolute; top: 8%; right: 7%; width: 96px; height: 96px; border-radius: 50%; background: #e6dcc4;
+    box-shadow: 0 0 0 22px rgba(230,220,196,.045), 0 0 0 52px rgba(230,220,196,.025);
+  }
+  .moon i { position: absolute; border-radius: 50%; background: #d6c9ab; }
+  .moon i:nth-child(1) { width: 22px; height: 22px; left: 22%; top: 28%; }
+  .moon i:nth-child(2) { width: 12px; height: 12px; left: 58%; top: 52%; }
+  .moon i:nth-child(3) { width: 9px; height: 9px; left: 40%; top: 70%; }
+  /* Sternschnuppe ab und zu */
+  .shoot { position: absolute; top: 14%; left: 30%; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #e6dcc4); opacity: 0; transform: rotate(-18deg); animation: shoot 14s 4s linear infinite; }
+  @keyframes shoot { 0% { opacity: 0; transform: rotate(-18deg) translateX(0); } 1% { opacity: .9; } 5% { opacity: 0; transform: rotate(-18deg) translateX(420px); } 100% { opacity: 0; transform: rotate(-18deg) translateX(420px); } }
 
-  .hills { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 46%; }
-  .hills path { will-change: transform; }
+  .landscape { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 64%; pointer-events: none; }
+  .landscape .layer { will-change: transform; }
+  .landscape .win { transition: fill 1.2s; }
+  .landscape .smoke circle { transform-box: fill-box; transform-origin: center; animation: smoke 6s linear infinite; opacity: 0; }
+  @keyframes smoke { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 15% { opacity: .35; } 100% { opacity: 0; transform: translate(26px, -70px) scale(2.2); } }
 
   .scene-inner {
     position: relative; z-index: 2; width: 100%; max-width: 1120px; margin: 0 auto; padding: 60px 24px 160px;
@@ -381,20 +395,69 @@
 
   .confetti { position: fixed; z-index: 50; pointer-events: none; width: 9px; height: 13px; border-radius: 2px; }
 
-  @media (max-width: 820px) {
-    .scene-inner { grid-template-columns: 1fr; text-align: left; padding: 40px 22px 190px; gap: 26px; }
-    .hills { height: 30%; }
-    .tree-wrap { order: -1; justify-self: start; display: flex; align-items: center; gap: 16px; text-align: left; }
-    .tree { width: 150px; }
-    .moon { width: 46px; height: 46px; top: 3%; right: 6%; }
-    .countdown { gap: 8px; }
-    .cd-box { min-width: 0; flex: 1; padding: 10px 8px 8px; }
-    .cd-box b { font-size: 1.9rem; }
+  /* ================= Handy ================= */
+  @media (hover: none) {
+    .tag:hover .tag-body { animation: none; }
+    .tag:hover .pic img { transform: none; }
+    .envelope:hover { transform: none; }
   }
-  @media (max-width: 520px) {
-    .tags { grid-template-columns: 1fr; padding: 0 8px; }
+  @media (max-width: 820px) {
+    .scene { min-height: auto; align-items: flex-start; }
+    .scene-inner { grid-template-columns: 1fr; text-align: left; padding: 28px 20px 52vw; gap: 22px; }
+    .landscape { height: 80vw; min-height: 260px; max-height: 520px; }
+    .tree-wrap { order: -1; justify-self: stretch; display: flex; align-items: center; gap: 14px; text-align: left; padding-right: 64px; }
+    .tree { width: 150px; flex: none; }
+    .tree-label { font-size: 1.4rem; }
+    .moon { width: 46px; height: 46px; top: 22px; right: 18px; box-shadow: 0 0 0 12px rgba(230,220,196,.045), 0 0 0 28px rgba(230,220,196,.025); }
+    .moon i:nth-child(1) { width: 11px; height: 11px; }
+    .moon i:nth-child(2) { width: 6px; height: 6px; }
+    .moon i:nth-child(3) { width: 5px; height: 5px; }
+    .kicker { font-size: 1.6rem; }
+    .lead { font-size: 1rem; margin: 16px 0 22px; }
+    .countdown { gap: 8px; }
+    .cd-box { min-width: 0; flex: 1; padding: 10px 6px 8px; border-radius: 12px; }
+    .cd-box b { font-size: 1.8rem; }
+    .cta { margin-top: 24px; padding: 8px 0; }
+  }
+  @media (max-width: 600px) {
+    main { padding: 26px 16px 110px; }
+    .bar { flex-direction: column; align-items: stretch; gap: 16px; margin-bottom: 18px; }
+    .filters { width: 100%; }
+    .filters button { flex: 1; padding: 11px 6px; }
+    /* Kategorien als wischbare Leiste statt Umbruch */
+    .catbar { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 28px; padding: 4px 16px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+    .catbar::-webkit-scrollbar { display: none; }
+    .catbar button { flex: none; scroll-snap-align: start; padding: 10px 14px; }
+    .catbar .sort-hint { flex: none; }
+    .group + .group { margin-top: 48px; }
+    .group-title { font-size: 1.45rem; }
+    .tags { grid-template-columns: 1fr; gap: 40px; padding: 0 4px; }
+    .tag-body { padding: 28px 16px 16px; }
+    .pic { aspect-ratio: 1 / 1; }
+    .tag h3 { font-size: 1.2rem; }
+    .claim { padding: 14px; font-size: 1rem; }
+    .shop { padding: 9px 12px; }
+    .tools button { width: 38px; height: 38px; }
+    .undo { padding: 10px 4px; }
+    footer { flex-direction: column; align-items: flex-start; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    .foot-links { flex-wrap: wrap; gap: 14px 22px; }
+    footer button { padding: 6px 0; font-size: .95rem; }
+    .fab { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 16px; border-radius: 18px; }
     .fab span { display: none; }
-    .fab { padding: 16px; }
+    .fab svg { width: 22px; height: 22px; }
+    .toast { bottom: calc(90px + env(safe-area-inset-bottom)); max-width: 90vw; text-align: center; }
+    /* Eintragen als Vollbild mit festem Speichern-Knopf */
+    .drawer { width: 100vw; padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); }
+    .drawer .save { position: sticky; bottom: 0; box-shadow: 0 -14px 18px var(--night-2); }
+    .two { grid-template-columns: 1fr; gap: 0; }
+    .two .field:last-child label:first-child { display: none; }
+    .preview { max-width: none; }
+    dialog { padding: 24px 20px 20px; }
+    .letter { padding: 24px 20px 20px; }
+  }
+  /* iOS zoomt sonst beim Antippen kleiner Eingabefelder rein */
+  @media (pointer: coarse) {
+    input, textarea { font-size: 16px !important; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -407,8 +470,17 @@
 <canvas id="snow"></canvas>
 
 <section class="scene" id="scene">
-  <div class="stars" id="stars"></div>
-  <div class="moon"></div>
+  <div class="sky" aria-hidden="true">
+    <div class="stars" id="stars"></div>
+    <div class="moon"><i></i><i></i><i></i></div>
+    <div class="shoot"></div>
+  </div>
+  <svg class="landscape" id="landscape" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g class="layer" id="lMountains" data-depth=".35" data-mx="6"></g>
+    <g class="layer" id="lForest" data-depth=".22" data-mx="12"></g>
+    <g class="layer" id="lVillage" data-depth=".12" data-mx="20"></g>
+    <g class="layer" id="lFront" data-depth="0" data-mx="30"></g>
+  </svg>
 
   <div class="scene-inner">
     <div>
@@ -438,21 +510,6 @@
     </div>
   </div>
 
-  <svg class="hills" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
-    <path data-depth="0.25" d="M0 150 C 180 90 330 120 480 140 S 820 70 1000 110 1300 90 1440 120 V320 H0z" fill="var(--hill-back)"/>
-    <g data-depth="0.15">
-      <path d="M0 210 C 220 160 420 200 640 190 S 1060 140 1240 180 1400 170 1440 175 V320 H0z" fill="var(--hill-mid)"/>
-      <g fill="#203538">
-        <path d="M180 196l14-38 14 38z"/><path d="M200 198l11-28 11 28z"/><path d="M1130 172l16-44 16 44z"/><path d="M1154 176l11-30 11 30z"/><path d="M1100 178l10-26 10 26z"/>
-      </g>
-      <g>
-        <rect x="860" y="150" width="44" height="34" fill="#20363a"/><path d="M852 152 882 128 912 152z" fill="#1a2d30"/>
-        <rect x="872" y="160" width="10" height="10" fill="#d9b25f"/><rect x="886" y="160" width="10" height="10" fill="#d9b25f" opacity=".7"/>
-      </g>
-    </g>
-    <path data-depth="0.05" d="M0 270 C 260 230 520 260 760 250 S 1200 220 1440 245 V320 H0z" fill="var(--hill-front)"/>
-    <path d="M0 300 C 300 285 700 300 1000 292 S 1300 290 1440 296 V320 H0z" fill="var(--night)"/>
-  </svg>
 </section>
 
 <main id="wuensche">
@@ -567,6 +624,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
+// Nur zum Testen in Umgebungen ohne Bildwiederholung (?raftest): Animationen über einen Timer laufen lassen
+if (new URLSearchParams(location.search).has("raftest")) window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);
+
 /* ================= KONFIG =================
    Der "publishable" Key darf öffentlich sein, die Datenbank-Regeln schützen die Daten. */
 const KONFIG = {
@@ -1268,45 +1328,307 @@ $("filters").addEventListener("click", (e) => {
   $("stars").innerHTML = html;
 })();
 
+/* ---------- Landschaft: Berge, Wald, Dorf, Schneefeld (einmal erzeugt) ---------- */
+// fester Zufall, damit die Landschaft bei jedem Besuch gleich aussieht
+function seeded(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+// Oberkante des vorderen Schneefelds (SVG-Einheiten) – auch für den liegenbleibenden Schnee
+const frontY = (x) => 448 + 16 * Math.sin(x / 210) + 9 * Math.sin(x / 97 + 1) + 6 * Math.sin(x / 47 + 2);
+
+(function landscape() {
+  const R = seeded(42);
+  // Berge mit Schneekappen
+  let ridge = "M0 520 L0 300", caps = "";
+  let x = 0;
+  while (x < 1440) {
+    const w = 70 + R() * 110, peakY = 200 + R() * 90, px = x + w / 2;
+    ridge += ` L${px.toFixed(0)} ${peakY.toFixed(0)} L${(x + w).toFixed(0)} ${(290 + R() * 30).toFixed(0)}`;
+    const cw = w * .2, ch = 26 + R() * 10;
+    caps += `<path d="M${px} ${peakY} L${px + cw} ${peakY + ch} L${px + cw * .45} ${peakY + ch - 8} L${px} ${peakY + ch} L${px - cw * .4} ${peakY + ch - 7} L${px - cw} ${peakY + ch}Z" fill="#33484d"/>`;
+    x += w;
+  }
+  ridge += " L1440 520Z";
+  $("lMountains").innerHTML = `<path d="${ridge}" fill="#15262b"/>${caps}`;
+
+  // Waldhügel mit vielen Tannen
+  const hill = (x) => 352 + 14 * Math.sin(x / 160) + 8 * Math.sin(x / 61);
+  let hp = "M0 520"; for (let i = 0; i <= 1440; i += 20) hp += ` L${i} ${hill(i).toFixed(1)}`; hp += " L1440 520Z";
+  let pines = "";
+  for (let px = 0; px < 1440; px += 7 + R() * 11) {
+    if (px > 560 && px < 900 && R() < .7) continue; // Lichtung fürs Dorf
+    const h = 18 + R() * 26, w = h * .42, b = hill(px) + 4;
+    pines += `<path d="M${px} ${b - h} L${px + w} ${b - h * .35} L${px + w * .6} ${b - h * .35} L${px + w * 1.15} ${b} L${px - w * 1.15} ${b} L${px - w * .6} ${b - h * .35} L${px - w} ${b - h * .35}Z"/>`;
+  }
+  $("lForest").innerHTML = `<path d="${hp}" fill="#1a2e32"/><g fill="#13252a">${pines}</g>`;
+
+  // Dorf auf dem Hügel: Häuser mit Fenstern, Schnee auf den Dächern, Rauch, eine Kirche
+  const vh = (x) => 398 + 10 * Math.sin(x / 140 + 2);
+  let vp = "M0 520"; for (let i = 0; i <= 1440; i += 20) vp += ` L${i} ${vh(i).toFixed(1)}`; vp += " L1440 520Z";
+  const houses = [[560, 46, 34], [628, 38, 28], [760, 52, 36], [838, 40, 30], [905, 34, 26]];
+  let village = `<path d="${vp}" fill="#223a3d"/>`;
+  houses.forEach(([hx, w, h], i) => {
+    const base = vh(hx + w / 2) + 3, top = base - h, roof = top - h * .62;
+    const smokeX = hx + w * .72;
+    village += `<g class="smoke" fill="#a9b6b2">${[0, 1, 2].map(k => `<circle cx="${smokeX + 3}" cy="${roof + 2}" r="4" style="animation-delay:${(i * 1.3 + k * 2).toFixed(1)}s"/>`).join("")}</g>
+      <rect x="${smokeX}" y="${roof - 4}" width="7" height="${h * .5}" fill="#1a2b2e"/>
+      <rect x="${hx}" y="${top}" width="${w}" height="${h}" fill="#2b4043"/>
+      <path d="M${hx - 5} ${top} L${hx + w / 2} ${roof} L${hx + w + 5} ${top}Z" fill="#1b2c2f"/>
+      <path d="M${hx - 5} ${top} L${hx + w / 2} ${roof} L${hx + w + 5} ${top} L${hx + w + 2} ${top + 3} L${hx + w / 2} ${roof + 5} L${hx - 2} ${top + 3}Z" fill="#8da09c"/>
+      <rect class="win" x="${hx + w * .18}" y="${top + h * .3}" width="${w * .22}" height="${h * .28}" fill="#d9b25f"/>
+      <rect class="win" x="${hx + w * .58}" y="${top + h * .3}" width="${w * .22}" height="${h * .28}" fill="#d9b25f"/>`;
+  });
+  // Kirche
+  const cx = 700, cb = vh(cx) + 3;
+  village += `<rect x="${cx}" y="${cb - 44}" width="36" height="44" fill="#2b4043"/>
+    <path d="M${cx - 4} ${cb - 44} L${cx + 18} ${cb - 66} L${cx + 40} ${cb - 44}Z" fill="#1b2c2f"/>
+    <rect x="${cx + 8}" y="${cb - 96}" width="20" height="40" fill="#263b3e"/>
+    <path d="M${cx + 5} ${cb - 96} L${cx + 18} ${cb - 132} L${cx + 31} ${cb - 96}Z" fill="#1b2c2f"/>
+    <path d="M${cx + 5} ${cb - 96} L${cx + 18} ${cb - 132} L${cx + 31} ${cb - 96} L${cx + 26} ${cb - 94} L${cx + 18} ${cb - 120} L${cx + 10} ${cb - 94}Z" fill="#8da09c"/>
+    <rect x="${cx + 17}" y="${cb - 140}" width="2" height="10" fill="#d9b25f"/><rect x="${cx + 13}" y="${cb - 137}" width="10" height="2" fill="#d9b25f"/>
+    <circle class="win" cx="${cx + 18}" cy="${cb - 80}" r="5" fill="#d9b25f"/>
+    <rect class="win" x="${cx + 13}" y="${cb - 26}" width="10" height="16" rx="5" fill="#d9b25f"/>`;
+  $("lVillage").innerHTML = village;
+
+  // Vorne: Schneefeld, große verschneite Tannen, Laterne, Schneemann
+  let fp = "M0 520"; for (let i = 0; i <= 1440; i += 12) fp += ` L${i} ${frontY(i).toFixed(1)}`; fp += " L1440 520Z";
+  const bigPine = (px, h) => {
+    const b = frontY(px) + 6; let g = `<rect x="${px - 5}" y="${b - h * .14}" width="10" height="${h * .14}" fill="#2a1f17"/>`;
+    for (let k = 0; k < 4; k++) {
+      const tb = b - h * .1 - k * h * .2, tt = tb - h * .38, hw = h * (.36 - k * .07);
+      g += `<path d="M${px} ${tt} L${px + hw} ${tb} L${px - hw} ${tb}Z" fill="${k % 2 ? "#1d3a31" : "#1a352c"}"/>
+            <path d="M${px - hw} ${tb} Q${px - hw * .5} ${tb - 7} ${px} ${tb - 3} Q${px + hw * .5} ${tb - 8} ${px + hw} ${tb} Q${px} ${tb + 4} ${px - hw} ${tb}Z" fill="#8fa29e"/>`;
+    }
+    return g;
+  };
+  const lampX = 360, lb = frontY(lampX) + 4;
+  const sx = 1070, sb = frontY(sx) + 3;
+  $("lFront").innerHTML = `
+    <ellipse cx="${lampX}" cy="${lb}" rx="70" ry="9" fill="#d9b25f" opacity=".12"/>
+    <path d="${fp}" fill="#3e5557"/>
+    <path d="${fp}" fill="#4a6264" transform="translate(0 6)" opacity=".5"/>
+    <ellipse cx="${lampX}" cy="${lb + 2}" rx="60" ry="7" fill="#d9b25f" opacity=".14"/>
+    <rect x="${lampX - 2.5}" y="${lb - 92}" width="5" height="92" fill="#16211f"/>
+    <path d="M${lampX - 11} ${lb - 92} L${lampX + 11} ${lb - 92} L${lampX + 8} ${lb - 112} L${lampX - 8} ${lb - 112}Z" fill="#d9b25f"/>
+    <path d="M${lampX - 14} ${lb - 112} L${lampX + 14} ${lb - 112} L${lampX} ${lb - 124}Z" fill="#16211f"/>
+    <path d="M${lampX - 14} ${lb - 112} L${lampX} ${lb - 124} L${lampX + 14} ${lb - 112} L${lampX} ${lb - 117}Z" fill="#8fa29e"/>
+    <g>
+      <circle cx="${sx}" cy="${sb - 22}" r="24" fill="#c3ccc8"/>
+      <circle cx="${sx}" cy="${sb - 58}" r="17" fill="#c9d1cd"/>
+      <circle cx="${sx}" cy="${sb - 84}" r="12" fill="#ced6d2"/>
+      <path d="M${sx - 14} ${sb - 74} Q${sx} ${sb - 68} ${sx + 14} ${sb - 74} L${sx + 13} ${sb - 69} Q${sx} ${sb - 63} ${sx - 13} ${sb - 69}Z" fill="#b8453c"/>
+      <rect x="${sx + 6}" y="${sb - 72}" width="6" height="16" rx="2" fill="#b8453c"/>
+      <circle cx="${sx - 4}" cy="${sb - 87}" r="1.8" fill="#1a2421"/><circle cx="${sx + 4}" cy="${sb - 87}" r="1.8" fill="#1a2421"/>
+      <path d="M${sx} ${sb - 83} L${sx + 13} ${sb - 81} L${sx} ${sb - 80}Z" fill="#d98a3d"/>
+      <circle cx="${sx}" cy="${sb - 60}" r="1.8" fill="#1a2421"/><circle cx="${sx}" cy="${sb - 52}" r="1.8" fill="#1a2421"/>
+      <path d="M${sx - 16} ${sb - 60} L${sx - 38} ${sb - 74} M${sx - 31} ${sb - 70} L${sx - 36} ${sb - 80}" stroke="#2a1f17" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M${sx + 16} ${sb - 60} L${sx + 36} ${sb - 70}" stroke="#2a1f17" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="${sx - 10}" y="${sb - 106}" width="20" height="14" fill="#16211f"/><rect x="${sx - 15}" y="${sb - 93}" width="30" height="4" fill="#16211f"/>
+    </g>
+    ${bigPine(70, 210)}${bigPine(190, 150)}${bigPine(1290, 190)}${bigPine(1395, 240)}`;
+})();
+
+// Fenster gehen zufällig an und aus
+setInterval(() => {
+  const wins = document.querySelectorAll(".landscape .win");
+  const w = wins[Math.floor(Math.random() * wins.length)];
+  if (w) w.setAttribute("fill", w.getAttribute("fill") === "#d9b25f" ? "#2f4446" : "#d9b25f");
+}, 2600);
+
+// Ebenen verschieben sich beim Scrollen und mit Maus bzw. Handy-Neigung
+const scenePar = { mx: 0, my: 0 };
+(function parallax() {
+  if (reduced) return;
+  const layers = [...document.querySelectorAll(".landscape .layer")];
+  let tx = 0, target = 0;
+  function apply() {
+    const y = Math.min(scrollY, innerHeight);
+    tx += (target - tx) * .06;
+    layers.forEach(l => {
+      const ox = tx * l.dataset.mx;
+      l.setAttribute("transform", `translate(${ox.toFixed(2)} ${(y * l.dataset.depth * .55).toFixed(1)})`);
+      if (l.id === "lFront") scenePar.mx = ox;
+    });
+    requestAnimationFrame(apply);
+  }
+  addEventListener("pointermove", e => { if (e.pointerType === "mouse") target = (e.clientX / innerWidth - .5) * -1; }, { passive: true });
+  addEventListener("deviceorientation", e => { if (e.gamma != null) target = Math.max(-1, Math.min(1, e.gamma / 30)) * -1; });
+  apply();
+})();
+
+/* ---------- Schnee mit Physik ----------
+   Wind mit Böen, Maus/Finger schieben die Flocken weg (Wischen weht sie mit),
+   nahe Flocken bleiben auf dem Schneefeld und oben auf den Wunsch-Anhängern liegen und schmelzen langsam.
+   Fährt man über einen Anhänger, rutscht dessen Schnee herunter. */
+const snowFx = { shake: null };
 (function snow() {
   if (reduced) return;
   const c = $("snow"), ctx = c.getContext("2d");
-  let W, H, flakes = [], dpr = Math.min(devicePixelRatio || 1, 2);
+  const BIN = 4;
+  let W, H, dpr = Math.min(devicePixelRatio || 1, 2), flakes = [];
+  const mobile = matchMedia("(pointer: coarse)").matches;
+  const cardPiles = new Map();   // Wunsch-ID -> Float32Array (Schneehöhe je 4px)
+  snowFx.piles = cardPiles;
+  snowFx.ground = () => ground;
+  let ground = new Float32Array(0);
+  let cards = [], frame = 0;
+
   function size() {
-    W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px";
+    W = innerWidth; H = innerHeight;
+    c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(110, W / 12));
+    const n = Math.round(Math.min(mobile ? 70 : 150, W / (mobile ? 6 : 9)));
     flakes = Array.from({ length: n }, () => mk(true));
+    ground = new Float32Array(Math.ceil(W / BIN) + 1);
   }
   function mk(init) {
-    const r = Math.random() * 2.3 + .7;
-    return { x: Math.random() * W, y: init ? Math.random() * H : -5, r, v: r * .35 + .2, ph: Math.random() * 6.3, a: Math.random() * .45 + .25 };
+    const z = .35 + Math.random() * .65; // Tiefe: kleine, langsame Flocken sind weit weg
+    return { x: Math.random() * W, y: init ? Math.random() * H : -8 - Math.random() * 40, vx: 0, vy: .5 * z, z, r: (1 + Math.random() * 1.8) * z + .4, ph: Math.random() * 6.3 };
   }
-  let wind = 0, t = 0;
-  function tick() {
-    if (!document.hidden) {
-      t += .01; wind = Math.sin(t * .7) * .35;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#e6ddca";
-      for (const f of flakes) {
-        f.y += f.v; f.x += Math.sin(f.ph + t * 2) * .3 + wind * f.r * .4;
-        if (f.y > H + 5) Object.assign(f, mk(false));
-        if (f.x > W + 5) f.x = -5; if (f.x < -5) f.x = W + 5;
-        ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+
+  // Wind: ruhige Grundbewegung + zufällige Böen + Handy-Neigung
+  let t = 0, gust = 0, gustTarget = 0, gustTimer = 0, tilt = 0;
+  addEventListener("deviceorientation", e => { if (e.gamma != null) tilt = Math.max(-1, Math.min(1, e.gamma / 35)); });
+
+  // Zeiger (Maus oder Finger)
+  const P = { x: -999, y: -999, vx: 0, vy: 0, last: 0 };
+  function onMove(x, y) {
+    const now = performance.now();
+    if (now - P.last < 120) { P.vx = P.vx * .5 + (x - P.x) * .5; P.vy = P.vy * .5 + (y - P.y) * .5; } else { P.vx = P.vy = 0; }
+    P.x = x; P.y = y; P.last = now;
+  }
+  addEventListener("pointermove", e => onMove(e.clientX, e.clientY), { passive: true });
+  addEventListener("touchmove", e => { const t0 = e.touches[0]; if (t0) onMove(t0.clientX, t0.clientY); }, { passive: true });
+
+  // Schneefeld oben in der Szene: SVG-Koordinaten in Bildschirm-Koordinaten umrechnen
+  const svg = $("landscape");
+  let G = null;
+  function groundMap() {
+    const r = svg.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > H) return null;
+    const s = Math.max(r.width / 1440, r.height / 520);
+    return { left: r.left + (r.width - 1440 * s) / 2, top: r.top + (r.height - 520 * s), s };
+  }
+  const groundAt = (x) => G.top + frontY((x - G.left) / G.s - scenePar.mx) * G.s;
+
+  function pileFor(id, w) {
+    const n = Math.ceil(w / BIN) + 1;
+    let p = cardPiles.get(id);
+    if (!p || p.length !== n) { p = new Float32Array(n); cardPiles.set(id, p); }
+    return p;
+  }
+  function deposit(arr, i, amt, max) {
+    for (let k = -2; k <= 2; k++) {
+      const j = i + k; if (j < 0 || j >= arr.length) continue;
+      arr[j] = Math.min(max, arr[j] + amt * (k === 0 ? 1 : k * k === 1 ? .6 : .25));
+    }
+  }
+  function drawPile(arr, x0, yAt, w) {
+    ctx.beginPath(); ctx.moveTo(x0, yAt(x0));
+    let any = false;
+    for (let i = 0; i < arr.length; i++) {
+      const x = Math.min(x0 + i * BIN, x0 + w);
+      if (arr[i] > .4) any = true;
+      ctx.lineTo(x, yAt(x) - arr[i]);
+    }
+    // unten genau an der Oberfläche entlang zurück (der Boden ist wellig)
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const x = Math.min(x0 + i * BIN, x0 + w);
+      ctx.lineTo(x, yAt(x) + .5);
+    }
+    ctx.closePath();
+    if (any) ctx.fill();
+  }
+
+  // Schnee von einem Anhänger rutschen lassen
+  snowFx.shake = (id, rect) => {
+    const p = cardPiles.get(id); if (!p) return;
+    for (let i = 0; i < p.length; i += 2) {
+      if (p[i] < 1) continue;
+      for (let k = 0; k < Math.min(3, p[i] / 2); k++) {
+        flakes.push({ x: rect.left + i * BIN, y: rect.top - p[i] * Math.random(), vx: (Math.random() - .5) * 2, vy: -Math.random() * 1.5, z: 1, r: 1.2 + Math.random() * 1.4, ph: Math.random() * 6, extra: true });
       }
     }
+    p.fill(0);
+  };
+
+  function tick() {
     requestAnimationFrame(tick);
+    if (document.hidden) return;
+    t += 1 / 60; frame++;
+    if (frame % 20 === 1) {
+      cards = [...document.querySelectorAll(".tag.in .tag-body")].map(el => ({ el, id: el.closest(".tag").dataset.id }));
+    }
+    if ((gustTimer -= 1 / 60) <= 0) { gustTarget = (Math.random() - .5) * (Math.random() < .25 ? 5 : 1.6); gustTimer = 2 + Math.random() * 5; }
+    gust += (gustTarget - gust) * .01;
+    const wind = Math.sin(t * .23) * .5 + gust + tilt * 2.2;
+    const pointerOn = performance.now() - P.last < 1500;
+    G = groundMap();
+
+    const rects = [];
+    for (const cd of cards) {
+      const r = cd.el.getBoundingClientRect();
+      if (r.bottom < -20 || r.top > H + 20) continue;
+      rects.push({ id: cd.id, left: r.left + 8, right: r.right - 8, top: r.top + 1, w: r.width - 16, pile: pileFor(cd.id, r.width - 16) });
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    // liegender Schnee
+    ctx.fillStyle = "#b7c3bf"; ctx.globalAlpha = .9;
+    if (G) { for (let i = 0; i < ground.length; i++) ground[i] = Math.max(0, ground[i] * .99998 - .00003); drawPile(ground, 0, groundAt, W); }
+    for (const r of rects) { const p = r.pile; for (let i = 0; i < p.length; i++) p[i] = Math.max(0, p[i] * .99997 - .00005); drawPile(p, r.left, () => r.top, r.w); }
+
+    // fallende Flocken
+    ctx.fillStyle = "#e6e0d2";
+    for (let n = flakes.length - 1; n >= 0; n--) {
+      const f = flakes[n];
+      const term = (.45 + f.r * .32) * f.z;
+      f.vy += (term - f.vy) * .04;
+      f.vx += (wind * f.z * 1.1 - f.vx) * .02 + Math.sin(f.ph + t * 2.2) * .012;
+      if (pointerOn) {
+        const dx = f.x - P.x, dy = f.y - P.y, d = Math.hypot(dx, dy), R = mobile ? 80 : 110;
+        if (d < R && d > .1) {
+          const k = (1 - d / R);
+          f.vx += dx / d * k * 1.3 + P.vx * k * .12;
+          f.vy += dy / d * k * .9 + P.vy * k * .12;
+        }
+      }
+      const py = f.y;
+      f.x += f.vx; f.y += f.vy;
+      let landed = false;
+      if (f.z > .62 && f.vy > 0) {
+        for (const r of rects) {
+          if (f.x < r.left || f.x > r.right) continue;
+          const i = Math.round((f.x - r.left) / BIN), top = r.top - r.pile[i];
+          if (py <= top && f.y >= top) { deposit(r.pile, i, f.r * 1.2, 8); landed = true; break; }
+        }
+        if (!landed && G) {
+          const i = Math.round(f.x / BIN);
+          if (i >= 0 && i < ground.length) {
+            const gy = groundAt(f.x) - ground[i];
+            if (f.y >= gy && py < gy + 30) { deposit(ground, i, f.r * .6, 10); landed = true; }
+          }
+        }
+      }
+      if (landed || f.y > H + 10 || f.y < -200) {
+        if (f.extra) { flakes.splice(n, 1); continue; }
+        Object.assign(f, mk(false)); continue;
+      }
+      if (f.x > W + 10) f.x = -10; else if (f.x < -10) f.x = W + 10;
+      ctx.globalAlpha = .3 + f.z * .6;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
   addEventListener("resize", size); size(); tick();
-})();
 
-(function parallax() {
-  if (reduced) return;
-  const layers = document.querySelectorAll(".hills [data-depth]");
-  addEventListener("scroll", () => {
-    const y = scrollY; if (y > innerHeight) return;
-    layers.forEach(l => l.style.transform = `translateY(${y * l.dataset.depth}px)`);
-  }, { passive: true });
+  // Drüberfahren oder Antippen eines Anhängers schüttelt den Schnee ab
+  const list = $("list");
+  const shakeFrom = (e) => {
+    const tag = e.target.closest?.(".tag"); if (!tag) return;
+    const body = tag.querySelector(".tag-body").getBoundingClientRect();
+    snowFx.shake(tag.dataset.id, { left: body.left + 8, top: body.top + 1 });
+  };
+  list.addEventListener("mouseover", e => { if (!e.relatedTarget || !e.target.closest(".tag")?.contains(e.relatedTarget)) shakeFrom(e); });
+  list.addEventListener("touchstart", shakeFrom, { passive: true });
 })();
 
 /* ================= Begrüßungsbrief ================= */
