@@ -243,6 +243,57 @@
   .catbar { margin: -6px 0 36px; }
   .catbar button { background: rgba(255,255,255,.05); padding: 8px 14px; font-size: .92rem; }
   .catbar button svg { width: 22px; height: 22px; }
+  .catbar.sortable button[data-cat]:not([data-cat=""]) { cursor: grab; touch-action: none; user-select: none; }
+  .catbar button.dragging { cursor: grabbing; opacity: .55; transform: scale(1.05) rotate(-2deg); border-color: var(--gold); }
+  .catbar .sort-hint { align-self: center; font-family: var(--hand); font-size: 1.2rem; color: var(--muted); margin-left: 6px; }
+
+  /* ================= Begrüßungsbrief ================= */
+  .foot-links { display: flex; gap: 18px; }
+  .letter-overlay {
+    position: fixed; inset: 0; z-index: 60; background: rgba(6, 11, 13, .82);
+    display: grid; place-items: center; align-content: center; gap: 18px; padding: 20px; transition: opacity .5s;
+  }
+  .letter-overlay.closing { opacity: 0; pointer-events: none; }
+  .envelope { position: relative; width: min(340px, 86vw); aspect-ratio: 34 / 22; cursor: pointer; perspective: 900px; animation: envIn .8s var(--spring) both; transition: transform .7s var(--ease-out), opacity .6s; }
+  @keyframes envIn { from { transform: translateY(40px) rotate(-6deg) scale(.85); opacity: 0; } }
+  .envelope:hover { transform: rotate(-1.5deg) scale(1.02); }
+  .env-back { position: absolute; inset: 0; background: var(--kraft-3); border-radius: 10px; }
+  .env-paper { position: absolute; left: 7%; right: 7%; top: 8%; bottom: 8%; background: #e6d7b8; border-radius: 6px; transition: transform .6s .35s var(--ease-out); }
+  .env-front { position: absolute; inset: 0; background: var(--kraft); border-radius: 10px; clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); z-index: 2; }
+  .env-to { position: absolute; left: 0; right: 0; bottom: 7%; margin: 0; text-align: center; font-family: var(--hand); font-size: clamp(1.5rem, 6vw, 2rem); color: var(--ink); }
+  .env-flap { position: absolute; left: 0; right: 0; top: 0; height: 60%; background: var(--kraft-2); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; z-index: 3; transition: transform .6s var(--ease-out), z-index 0s .3s; border-radius: 10px 10px 0 0; }
+  .env-seal {
+    position: absolute; left: 50%; top: 52%; width: 50px; height: 50px; margin: -25px 0 0 -25px; z-index: 4; border-radius: 50%;
+    background: var(--red); color: #f3d9c9; display: grid; place-items: center; font-family: var(--serif); font-weight: 600; font-size: 1.6rem;
+    box-shadow: inset 0 0 0 4px #a33a32; transition: transform .4s var(--ease-out), opacity .3s;
+  }
+  .env-hint { margin: 0; color: var(--muted); font-size: .9rem; animation: fade 1s .6s both, hintPulse 2s 1.6s ease-in-out infinite; }
+  @keyframes hintPulse { 50% { opacity: .45; } }
+  .letter-overlay.open .env-flap { transform: rotateX(180deg); z-index: 1; }
+  .letter-overlay.open .env-seal { transform: scale(.3); opacity: 0; }
+  .letter-overlay.open .env-paper { transform: translateY(-38%); }
+  .letter-overlay.open .env-hint { visibility: hidden; }
+  .letter-overlay.read .envelope { transform: translateY(70px) scale(.8); opacity: 0; pointer-events: none; }
+  .letter-overlay.read .env-hint { display: none; }
+  .letter {
+    position: fixed; left: 50%; top: 50%; width: min(520px, 92vw); max-height: 88vh; overflow-y: auto; background: #e6d7b8; color: var(--ink);
+    border-radius: 14px; padding: 30px 30px 24px; transform: translate(-50%, -50%) translateY(60px) rotate(1.5deg) scale(.9); opacity: 0; pointer-events: none;
+    transition: transform .7s var(--spring), opacity .4s;
+    background-image: repeating-linear-gradient(transparent 0 37px, rgba(59,42,27,.12) 37px 38px); background-position: 0 22px;
+  }
+  .letter-overlay.read .letter { transform: translate(-50%, -50%) rotate(-.6deg); opacity: 1; pointer-events: auto; }
+  .letter p { font-family: var(--hand); font-size: clamp(1.45rem, 4.6vw, 1.75rem); line-height: 38px; margin: 0 0 6px; }
+  .letter .l-hello { font-weight: 700; color: var(--red); }
+  .l-heart { display: inline-flex; align-items: center; gap: 4px; background: var(--red); color: #f6ecdc; font-family: var(--sans); font-size: .8rem; font-weight: 700; padding: 2px 9px; border-radius: 6px; vertical-align: 3px; line-height: 1.6; }
+  .l-heart svg { width: 11px; height: 11px; }
+  .l-sign { text-align: right; font-weight: 700; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  .l-sign svg { width: 34px; height: 26px; }
+  .letter .save { margin-top: 14px; background: var(--red); color: #f6ecdc; }
+  .letter-overlay.read .letter p { animation: lineIn .6s var(--ease-out) both; }
+  .letter-overlay.read .letter p:nth-child(2) { animation-delay: .25s; }
+  .letter-overlay.read .letter p:nth-child(3) { animation-delay: .5s; }
+  .letter-overlay.read .letter p:nth-child(4) { animation-delay: .75s; }
+  @keyframes lineIn { from { opacity: 0; transform: translateX(-10px); } }
 
   .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
   .empty svg { width: 120px; margin-bottom: 14px; }
@@ -418,8 +469,29 @@
 
 <footer>
   <span id="syncInfo"></span>
-  <button id="adminToggle">Bearbeiten</button>
+  <span class="foot-links"><button id="letterAgain">Brief nochmal lesen</button><button id="adminToggle">Bearbeiten</button></span>
 </footer>
+
+<!-- Begrüßungsbrief -->
+<div class="letter-overlay" id="letter" hidden>
+  <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Brief öffnen">
+    <div class="env-back"></div>
+    <div class="env-paper"></div>
+    <div class="env-front"><p class="env-to">Für Mama &amp; Papa</p></div>
+    <div class="env-flap"></div>
+    <div class="env-seal">L</div>
+  </div>
+  <p class="env-hint">Tippen zum Öffnen</p>
+  <article class="letter" id="letterCard" aria-live="polite">
+    <p class="l-hello">Hallo Mama und Papa,</p>
+    <p>hier ist meine mit Liebe gemachte Weihnachtsliste. Ich habe bei allem so gut wie möglich auf die Preise geachtet, und wenn es bei den Pullis zu viel wird, könnt ihr da eins bis zwei weglassen.</p>
+    <p>Wichtige Sachen sind mit <span class="l-heart"><svg viewBox="0 0 12 12"><path d="M6 10.5S1 7.4 1 4.2C1 2.6 2.2 1.5 3.6 1.5c1 0 1.9.6 2.4 1.4.5-.8 1.4-1.4 2.4-1.4C9.8 1.5 11 2.6 11 4.2c0 3.2-5 6.3-5 6.3z" fill="currentColor"/></svg> Herzenswunsch</span> markiert.</p>
+    <p class="l-sign">Euer <span id="letterName">Linus</span>
+      <svg viewBox="0 0 40 30" aria-hidden="true"><path d="M20 27S4 17 4 8.5C4 4.4 7 2 10.3 2c4 0 6.6 3 9.7 7 3.1-4 5.7-7 9.7-7C33 2 36 4.4 36 8.5 36 17 20 27 20 27z" fill="none" stroke="#b8453c" stroke-width="2.5" stroke-linejoin="round"/></svg>
+    </p>
+    <button class="save" id="letterClose">Zur Liste</button>
+  </article>
+</div>
 
 <button class="fab" id="fab" hidden>
   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>
@@ -520,7 +592,14 @@ function supabaseApi() {
     checkPw: (pw) => rpc("admin_pruefen", { p: pw }),
     save: (pw, w) => rpc("wunsch_speichern", { p: pw, w }),
     remove: (pw, id) => rpc("wunsch_loeschen", { p: pw, wunsch_id: id }),
-    async hasKategorie() { const r = await fetch(`${base}/wuensche?select=kategorie&limit=1`, { headers }); return r.ok; }
+    async hasKategorie() { const r = await fetch(`${base}/wuensche?select=kategorie&limit=1`, { headers }); return r.ok; },
+    // Reihenfolge der Kategorien; null = Tabelle "einstellungen" fehlt noch
+    async getOrder() {
+      const r = await fetch(`${base}/einstellungen?schluessel=eq.kategorien&select=wert`, { headers });
+      if (!r.ok) return null;
+      const j = await r.json(); return Array.isArray(j[0]?.wert) ? j[0].wert : [];
+    },
+    saveOrder: (pw, order) => rpc("einstellung_speichern", { p: pw, k: "kategorien", v: order })
   };
 }
 
@@ -547,7 +626,9 @@ function demoApi() {
       store(d);
     },
     async remove(pw, id) { need(pw); store(load().filter(x => x.id !== id)); },
-    async hasKategorie() { return true; }
+    async hasKategorie() { return true; },
+    async getOrder() { return JSON.parse(localStorage.getItem(KEY + "-order") || "[]"); },
+    async saveOrder(pw, order) { need(pw); localStorage.setItem(KEY + "-order", JSON.stringify(order)); }
   };
 }
 
@@ -616,9 +697,13 @@ function catOf(w) {
   if (!k || norm(k) === norm(SONST)) return SONST;
   return FEST.find(f => norm(f) === norm(k)) || (wishes.find(x => norm(x.kategorie) === norm(k))?.kategorie.trim()) || k;
 }
+// Eigene Reihenfolge (von Linus per Ziehen festgelegt) zuerst, neue Kategorien danach wie gehabt
+let catOrder = [];      // aus der Datenbank
+let orderMissing = false; // Tabelle "einstellungen" fehlt
 function catSort(a, b) {
+  const pos = (c) => { const i = catOrder.findIndex(x => norm(x) === norm(c)); return i >= 0 ? i : 1000; };
   const rank = (c) => c === SONST ? 99 : FEST.indexOf(c) >= 0 ? FEST.indexOf(c) : 10;
-  return rank(a) - rank(b) || a.localeCompare(b, "de");
+  return pos(a) - pos(b) || rank(a) - rank(b) || a.localeCompare(b, "de");
 }
 const CAT_ICONS = {
   kleidung: `<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M12 5l-8 4 3 7 3-1.5V29h14V14.5l3 1.5 3-7-8-4c-.6 2.4-2.6 4-5 4s-4.4-1.6-5-4z" fill="#b8453c"/><path d="M12 5c.6 2.4 2.6 4 5 4s4.4-1.6 5-4" fill="none" stroke="#d9b25f" stroke-width="2"/></svg>`,
@@ -650,14 +735,53 @@ function renderCatFilter() {
   const bar = $("catFilter");
   bar.hidden = cats.length < 2;
   if (bar.hidden) { katFilter = null; return; }
+  if (dragCat) return; // während des Ziehens nicht neu zeichnen
+  const admin = !!adminPw;
+  bar.classList.toggle("sortable", admin);
   bar.innerHTML = `<button type="button" data-cat="" class="${katFilter ? "" : "on"}">Alle Kategorien</button>` +
-    cats.map(c => `<button type="button" data-cat="${esc(c)}" class="${c === katFilter ? "on" : ""}">${catIcon(c)}${esc(c)}<i>${counts.get(c)}</i></button>`).join("");
+    cats.map(c => `<button type="button" data-cat="${esc(c)}" class="${c === katFilter ? "on" : ""}">${catIcon(c)}${esc(c)}<i>${counts.get(c)}</i></button>`).join("") +
+    (admin ? `<span class="sort-hint">${orderMissing ? "zum Sortieren fehlt noch das SQL" : "ziehen zum Sortieren"}</span>` : "");
 }
+let suppressCatClick = false;
 $("catFilter").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
+  if (suppressCatClick) { suppressCatClick = false; return; }
   katFilter = b.dataset.cat || null;
   seen.clear(); render();
 });
+
+// Kategorien per Ziehen sortieren (nur im Bearbeiten-Modus, Maus und Finger)
+let dragCat = null;
+$("catFilter").addEventListener("pointerdown", (e) => {
+  if (!adminPw) return;
+  const b = e.target.closest("button[data-cat]"); if (!b || !b.dataset.cat) return;
+  dragCat = { b, x: e.clientX, y: e.clientY, moved: false, id: e.pointerId };
+});
+$("catFilter").addEventListener("pointermove", (e) => {
+  if (!dragCat) return;
+  if (!dragCat.moved) {
+    if (Math.hypot(e.clientX - dragCat.x, e.clientY - dragCat.y) < 6) return;
+    dragCat.moved = true; dragCat.b.classList.add("dragging");
+    try { dragCat.b.setPointerCapture(dragCat.id); } catch {}
+  }
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest("#catFilter button[data-cat]");
+  if (!over || over === dragCat.b || !over.dataset.cat) return;
+  const r = over.getBoundingClientRect();
+  over[e.clientX > r.left + r.width / 2 ? "after" : "before"](dragCat.b);
+});
+async function endCatDrag() {
+  if (!dragCat) return;
+  const { b, moved } = dragCat; dragCat = null;
+  b.classList.remove("dragging");
+  if (!moved) return;
+  suppressCatClick = true; setTimeout(() => { suppressCatClick = false; }, 50);
+  catOrder = [...$("catFilter").querySelectorAll("button[data-cat]")].map(x => x.dataset.cat).filter(Boolean);
+  seen.clear(); render();
+  try { await api.saveOrder(adminPw, catOrder); orderMissing = false; toast("Reihenfolge gespeichert"); render(); }
+  catch (err) { toast(orderMissing ? "Nicht gespeichert: das SQL für die Reihenfolge fehlt noch" : err.message); }
+}
+$("catFilter").addEventListener("pointerup", endCatDrag);
+$("catFilter").addEventListener("pointercancel", endCatDrag);
 
 /* ================= Zustand ================= */
 let wishes = [];
@@ -880,7 +1004,10 @@ function confetti(x, y) {
 
 async function refresh(silent) {
   try {
-    wishes = await api.list();
+    const [list, order] = await Promise.all([api.list(), (orderMissing && !adminPw) ? Promise.resolve(null) : api.getOrder().catch(() => null)]);
+    wishes = list;
+    orderMissing = order === null;
+    if (order && !dragCat) catOrder = order;
     render();
     $("syncInfo").textContent = (DEMO ? "Demo · " : "") + "Aktualisiert " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
   } catch (e) {
@@ -1074,6 +1201,34 @@ $("filters").addEventListener("click", (e) => {
     layers.forEach(l => l.style.transform = `translateY(${y * l.dataset.depth}px)`);
   }, { passive: true });
 })();
+
+/* ================= Begrüßungsbrief ================= */
+// Kommt einmal pro Besuch (bis der Tab geschlossen wird), über den Fußbereich jederzeit wieder.
+function openLetter() {
+  const o = $("letter");
+  o.classList.remove("open", "read", "closing");
+  o.hidden = false;
+  setTimeout(() => $("envelope").focus({ preventScroll: true }), 50);
+}
+function readLetter() {
+  const o = $("letter");
+  if (o.classList.contains("open")) return;
+  o.classList.add("open");
+  setTimeout(() => { o.classList.add("read"); $("letterClose").focus({ preventScroll: true }); }, reduced ? 0 : 950);
+}
+function closeLetter() {
+  const o = $("letter");
+  sessionStorage.setItem("wl-brief", "1");
+  o.classList.add("closing");
+  setTimeout(() => { o.hidden = true; }, reduced ? 0 : 500);
+}
+$("envelope").addEventListener("click", readLetter);
+$("envelope").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); readLetter(); } });
+$("letterClose").addEventListener("click", closeLetter);
+$("letterAgain").addEventListener("click", openLetter);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("letter").hidden) closeLetter(); });
+$("letterName").textContent = KONFIG.BESITZER;
+if (!sessionStorage.getItem("wl-brief")) setTimeout(openLetter, 400);
 
 /* ================= Start ================= */
 $("ownerName").textContent = KONFIG.BESITZER;
