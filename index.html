@@ -337,6 +337,12 @@
   .preview { aspect-ratio: 1/1; max-width: 240px; border-radius: 12px; background: #dccaa6; display: grid; place-items: center; overflow: hidden; margin-bottom: 8px; position: relative; }
   .preview:has(img) { background: #efefef; }
   .preview img { width: 100%; height: 100%; object-fit: contain; }
+  .preview.drop { outline: 3px dashed var(--gold); outline-offset: -8px; }
+  .img-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 4px 0 8px; }
+  .upbtn { display: inline-flex; align-items: center; gap: 7px; background: var(--gold); color: var(--night); border-radius: 10px; padding: 8px 13px; font-weight: 700; font-size: .88rem; cursor: pointer; transition: transform .2s var(--spring); }
+  .upbtn:hover { transform: translateY(-2px); }
+  .upbtn svg { width: 16px; height: 16px; }
+  .linkbtn.muted { color: var(--muted); }
   .preview svg { width: 34%; }
   .hint { font-size: .8rem; color: var(--muted); margin: 0 0 14px; }
   .warn { margin: 8px 0 0; font-size: .85rem; line-height: 1.4; color: var(--night); background: var(--gold); border-radius: 10px; padding: 9px 12px; }
@@ -511,9 +517,16 @@
       <p class="warn" id="katWarn" hidden>Kategorien werden noch nicht gespeichert: In Supabase fehlt die Kategorie-Spalte. Einmal <b>kategorien.sql</b> im SQL Editor ausführen.</p>
     </div>
     <div class="field"><label for="f_link">Link zum Shop</label><input id="f_link" type="url" placeholder="https://…"></div>
-    <div class="preview" id="preview"></div>
-    <p class="hint">Ohne eigenes Bild wird das Produktbild vom Link geholt. <button type="button" class="linkbtn" id="fetchImg">Jetzt holen</button></p>
-    <div class="field"><label for="f_bild">Eigener Bild-Link (optional)</label><input id="f_bild" type="url" placeholder="https://…/bild.jpg"></div>
+    <div class="preview" id="preview" title="Bild hierher ziehen"></div>
+    <div class="img-actions">
+      <label class="upbtn"><input type="file" id="f_file" accept="image/*" hidden>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V3M5.5 7.5 10 3l4.5 4.5M3 13v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg>
+        Bild hochladen</label>
+      <button type="button" class="linkbtn" id="fetchImg">Bild vom Link holen</button>
+      <button type="button" class="linkbtn muted" id="removeImg" hidden>Bild entfernen</button>
+    </div>
+    <p class="hint">Heruntergeladenes Bild hochladen, aufs Vorschaufeld ziehen oder mit Strg+V einfügen. Ohne Bild wird das Produktbild vom Shop-Link geholt.</p>
+    <div class="field"><label for="f_bild">Oder Bild-Link (optional)</label><input id="f_bild" type="url" placeholder="https://…/bild.jpg"></div>
     <div class="two">
       <div class="field"><label for="f_preis">Preis</label><input id="f_preis" maxlength="30" placeholder="49,99 €"></div>
       <div class="field"><label>&nbsp;</label>
@@ -599,7 +612,14 @@ function supabaseApi() {
       if (!r.ok) return null;
       const j = await r.json(); return Array.isArray(j[0]?.wert) ? j[0].wert : [];
     },
-    saveOrder: (pw, order) => rpc("einstellung_speichern", { p: pw, k: "kategorien", v: order })
+    saveOrder: (pw, order) => rpc("einstellung_speichern", { p: pw, k: "kategorien", v: order }),
+    // Hochgeladene Bilder liegen in der Tabelle "bilder", der Wunsch speichert nur "upload:<id>"
+    uploadImage: (pw, data) => rpc("bild_hochladen", { p: pw, bild_daten: data }),
+    async getImages(ids) {
+      const r = await fetch(`${base}/bilder?id=in.(${ids.join(",")})&select=id,daten`, { headers });
+      if (!r.ok) throw new Error("Bilder konnten nicht geladen werden");
+      return r.json();
+    }
   };
 }
 
@@ -628,7 +648,15 @@ function demoApi() {
     async remove(pw, id) { need(pw); store(load().filter(x => x.id !== id)); },
     async hasKategorie() { return true; },
     async getOrder() { return JSON.parse(localStorage.getItem(KEY + "-order") || "[]"); },
-    async saveOrder(pw, order) { need(pw); localStorage.setItem(KEY + "-order", JSON.stringify(order)); }
+    async saveOrder(pw, order) { need(pw); localStorage.setItem(KEY + "-order", JSON.stringify(order)); },
+    async uploadImage(pw, data) {
+      need(pw); const imgs = JSON.parse(localStorage.getItem(KEY + "-img") || "{}");
+      const id = Date.now(); imgs[id] = data; localStorage.setItem(KEY + "-img", JSON.stringify(imgs)); return id;
+    },
+    async getImages(ids) {
+      const imgs = JSON.parse(localStorage.getItem(KEY + "-img") || "{}");
+      return ids.filter(id => imgs[id]).map(id => ({ id, daten: imgs[id] }));
+    }
   };
 }
 
@@ -675,6 +703,23 @@ function hiRes(u) {
     }
     return x.href;
   } catch { return s; }
+}
+
+// Hochgeladene Bilder: Wunsch hat "upload:<id>", das Bild selbst wird einmal geladen und gemerkt
+const isUp = (b) => /^upload:\d+$/.test(b || "");
+const upCache = new Map();
+const imgSrc = (b) => isUp(b) ? (upCache.get(Number(b.slice(7))) || "") : hiRes(b);
+let upLoading = false;
+async function ensureUploads() {
+  const need = [...new Set(wishes.filter(w => isUp(w.bild)).map(w => Number(w.bild.slice(7))))].filter(id => !upCache.has(id));
+  if (!need.length || upLoading) return;
+  upLoading = true;
+  try {
+    const rows = await api.getImages(need);
+    rows.forEach(r => upCache.set(Number(r.id), r.daten));
+    need.forEach(id => { if (!upCache.has(id)) upCache.set(id, ""); });
+    render();
+  } catch {} finally { upLoading = false; }
 }
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -910,7 +955,7 @@ function render() {
   const shown = wishes.filter(w => (filter === "alle" || (filter === "offen" ? !w.bestellt : w.bestellt)) && (!katFilter || catOf(w) === katFilter));
   let k = 0;
   const tagHtml = (w) => {
-    const link = safeUrl(w.link), bild = hiRes(w.bild);
+    const link = safeUrl(w.link), bild = imgSrc(w.bild);
     const r = ((w.id * 37) % 5 - 2) * 0.3;
     const isNew = !seen.has(w.id);
     const pic = bild ? `<img src="${esc(bild)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=GIFT">` : GIFT;
@@ -945,6 +990,7 @@ function render() {
   if (freshId) { document.querySelector(`.tag[data-id="${freshId}"]`)?.classList.add("fresh-shake"); freshId = null; }
 
   observeTags();
+  ensureUploads();
   shown.forEach(w => seen.add(w.id));
 
   const empty = $("empty");
@@ -1029,12 +1075,59 @@ async function fetchImage(url) {
   } catch { return ""; }
 }
 let autoImg = "";
+let upload = { data: "", ref: "" }; // data = neu gewähltes Bild (noch nicht hochgeladen), ref = schon gespeichertes "upload:<id>"
+let noAuto = false;                 // Bild bewusst entfernt -> nicht automatisch vom Link holen
 function showPreview(src, loading) {
-  $("preview").innerHTML = loading ? `<div class="loading"></div>` : src ? `<img src="${esc(hiRes(src))}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML=GIFT">` : GIFT;
+  const s = String(src || "").startsWith("data:image/") ? src : hiRes(src);
+  $("preview").innerHTML = loading ? `<div class="loading"></div>` : s ? `<img src="${esc(s)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML=GIFT">` : GIFT;
+  $("removeImg").hidden = !s;
 }
+const currentUpload = () => upload.data || (upload.ref ? imgSrc(upload.ref) : "");
+
+// Heruntergeladenes Bild: verkleinern (max. 900 px) und als JPEG vorbereiten
+async function fileToDataUrl(file) {
+  if (!file || !file.type.startsWith("image/")) throw new Error("Das ist kein Bild");
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Bild konnte nicht gelesen werden")); i.src = url; });
+    const s = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height); // durchsichtige PNGs bekommen weißen Grund
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function takeFile(file) {
+  try {
+    upload.data = await fileToDataUrl(file); noAuto = false;
+    $("f_bild").value = "";
+    showPreview(upload.data); toast("Bild übernommen");
+  } catch (e) { toast(e.message); }
+}
+$("f_file").addEventListener("change", (e) => { if (e.target.files[0]) takeFile(e.target.files[0]); e.target.value = ""; });
+$("preview").addEventListener("dragover", (e) => { e.preventDefault(); $("preview").classList.add("drop"); });
+$("preview").addEventListener("dragleave", () => $("preview").classList.remove("drop"));
+$("preview").addEventListener("drop", (e) => {
+  e.preventDefault(); $("preview").classList.remove("drop");
+  const f = [...(e.dataTransfer?.files || [])].find(x => x.type.startsWith("image/"));
+  if (f) takeFile(f); else toast("Zieh eine Bilddatei hier rein");
+});
+$("drawer").addEventListener("paste", (e) => {
+  const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith("image/"));
+  if (f) { e.preventDefault(); takeFile(f); }
+});
+$("removeImg").addEventListener("click", () => {
+  upload = { data: "", ref: "" }; autoImg = ""; noAuto = true;
+  $("f_bild").value = ""; showPreview("");
+});
+
 async function previewFromLink() {
+  noAuto = false;
   const own = safeUrl($("f_bild").value.trim());
   if (own) { showPreview(own); return; }
+  upload = { data: "", ref: "" };
   const link = $("f_link").value.trim();
   if (!safeUrl(link)) { autoImg = ""; showPreview(""); return; }
   showPreview("", true);
@@ -1043,18 +1136,23 @@ async function previewFromLink() {
   if (!autoImg) toast("Kein Bild gefunden, nimm einen eigenen Bild-Link");
 }
 $("fetchImg").onclick = previewFromLink;
-$("f_link").addEventListener("change", previewFromLink);
-$("f_bild").addEventListener("input", () => showPreview(safeUrl($("f_bild").value.trim()) || autoImg));
+$("f_link").addEventListener("change", () => { if (!currentUpload() && !$("f_bild").value.trim()) previewFromLink(); });
+$("f_bild").addEventListener("input", () => {
+  const u = safeUrl($("f_bild").value.trim());
+  if (u) { upload = { data: "", ref: "" }; noAuto = false; }
+  showPreview(u || currentUpload() || autoImg);
+});
 
 /* ================= Schublade ================= */
 function openDrawer(w) {
-  editingId = w ? w.id : null; autoImg = "";
+  editingId = w ? w.id : null; autoImg = ""; noAuto = false;
+  upload = { data: "", ref: isUp(w?.bild) ? w.bild : "" };
   $("drawerTitle").textContent = w ? "Wunsch bearbeiten" : "Neuer Wunsch";
   $("saveBtn").textContent = w ? "Speichern" : "Aufhängen";
   $("f_titel").value = w?.titel || ""; $("f_link").value = w?.link || ""; $("f_preis").value = w?.preis || "";
-  $("f_bild").value = w?.bild || ""; $("f_notiz").value = w?.notiz || ""; $("f_prio").checked = (w?.prio || 0) > 0;
+  $("f_bild").value = upload.ref ? "" : (w?.bild || ""); $("f_notiz").value = w?.notiz || ""; $("f_prio").checked = (w?.prio || 0) > 0;
   $("f_kat").value = w?.kategorie || ""; renderCatChips();
-  showPreview(safeUrl(w?.bild || ""));
+  showPreview(upload.ref ? currentUpload() : safeUrl(w?.bild || ""));
   $("drawer").classList.add("open"); $("overlay").classList.add("open");
   setTimeout(() => $("f_titel").focus(), 350);
 }
@@ -1074,7 +1172,16 @@ $("wishForm").addEventListener("submit", async (e) => {
   if (!w.titel) return;
   $("saveBtn").disabled = true;
   try {
-    if (!w.bild && w.link) { $("saveBtn").textContent = "Hole Bild…"; w.bild = autoImg || await fetchImage(w.link); }
+    if (!w.bild && upload.data) {
+      $("saveBtn").textContent = "Lade Bild hoch…";
+      try {
+        const id = await api.uploadImage(adminPw, upload.data);
+        upCache.set(Number(id), upload.data); w.bild = "upload:" + id;
+      } catch (err) {
+        throw new Error(/bild_hochladen|schema cache|bilder/i.test(err.message) ? "Bild-Upload braucht noch das SQL (siehe Chat)" : err.message);
+      }
+    } else if (!w.bild && upload.ref) w.bild = upload.ref;
+    else if (!w.bild && w.link && !noAuto) { $("saveBtn").textContent = "Hole Bild…"; w.bild = autoImg || await fetchImage(w.link); }
     if (editingId) w.id = editingId;
     await api.save(adminPw, w);
     toast(editingId ? "Gespeichert" : "Aufgehängt!");
