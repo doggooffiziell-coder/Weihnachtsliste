@@ -150,7 +150,7 @@
   .filters .slider { position: absolute; z-index: 0; top: 5px; bottom: 5px; border-radius: 10px; background: var(--kraft); transition: left .35s var(--ease-out), width .35s var(--ease-out); }
 
   /* Anhänger */
-  .tags { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 46px 28px; }
+  .tags { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 42px 22px; }
   .tag { position: relative; padding-top: 38px; opacity: 0; transform: translateY(30px); }
   .tag.in { opacity: 1; transform: none; transition: opacity .7s var(--ease-out), transform .7s var(--ease-out); transition-delay: var(--d, 0ms); }
   .tag.noanim { transition: none; }
@@ -160,7 +160,7 @@
   }
   .tag-body {
     position: relative; background: var(--kraft); color: var(--ink); border-radius: 18px 18px 14px 14px;
-    padding: 30px 18px 18px; transform: rotate(var(--r, 0deg)); transform-origin: 50% -38px;
+    padding: 26px 14px 14px; transform: rotate(var(--r, 0deg)); transform-origin: 50% -38px;
     transition: transform .5s var(--spring), background .4s;
   }
   .tag:hover .tag-body { animation: swing 1.6s ease-in-out; }
@@ -171,7 +171,7 @@
   .hole { position: absolute; top: 11px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--night); box-shadow: 0 0 0 4px var(--kraft-2); }
 
   .pic {
-    position: relative; aspect-ratio: 3 / 4; border-radius: 10px; background: #dccaa6; overflow: hidden; margin-bottom: 14px;
+    position: relative; aspect-ratio: 1 / 1; border-radius: 10px; background: #dccaa6; overflow: hidden; margin-bottom: 11px;
     display: grid; place-items: center;
   }
   .pic:has(img) { background: #efefef; filter: brightness(.93); }
@@ -181,16 +181,16 @@
   .pic .loading { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.25) 50%, transparent 70%) #d4c09a; background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
   @keyframes shimmer { to { background-position: -200% 0; } }
 
-  .tag h3 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1.28rem; line-height: 1.15; overflow-wrap: anywhere; }
-  .note { font-family: var(--hand); font-size: 1.35rem; line-height: 1.05; color: var(--ink-soft); margin: 6px 0 0; overflow-wrap: anywhere; }
+  .tag h3 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1.1rem; line-height: 1.15; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .note { font-family: var(--hand); font-size: 1.2rem; line-height: 1.05; color: var(--ink-soft); margin: 6px 0 0; overflow-wrap: anywhere; }
   .meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
-  .price { font-family: var(--hand); font-weight: 700; font-size: 1.6rem; color: var(--red); line-height: 1; }
+  .price { font-family: var(--hand); font-weight: 700; font-size: 1.4rem; color: var(--red); line-height: 1; }
   .shop { display: inline-flex; align-items: center; gap: 5px; font-size: .88rem; font-weight: 600; color: var(--ink); text-decoration: none; padding: 6px 10px; border-radius: 8px; background: rgba(59,42,27,.1); transition: background .2s; }
   .shop:hover { background: rgba(59,42,27,.2); }
   .shop svg { width: 13px; height: 13px; }
 
   .claim {
-    margin-top: 16px; width: 100%; border: 0; border-radius: 12px; padding: 12px; cursor: pointer;
+    margin-top: 12px; width: 100%; border: 0; border-radius: 11px; padding: 10px; cursor: pointer; font-size: .9rem !important;
     background: var(--red); color: #f6ecdc; font-weight: 700; font-size: .98rem;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     transition: transform .2s var(--spring), background .2s;
@@ -431,13 +431,28 @@
     .catbar .sort-hint { flex: none; }
     .group + .group { margin-top: 48px; }
     .group-title { font-size: 1.45rem; }
-    .tags { grid-template-columns: 1fr; gap: 40px; padding: 0 4px; }
-    .tag-body { padding: 28px 16px 16px; }
+    .tags { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 12px; padding: 0; }
+    .tag { padding-top: 30px; }
+    .tag::before { height: 42px; }
+    .tag-body { transform-origin: 50% -30px; }
+    .meta { flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .shop { padding: 6px 9px; font-size: .8rem; }
+    .ribbon { font-size: .62rem; padding: 4px 8px 4px 9px; top: 10px; }
+    .ribbon svg { width: 9px; height: 9px; }
+    .stamp { font-size: 1.3rem; padding: 3px 10px; border-width: 3px; }
+    .done-row { flex-wrap: wrap; min-height: 0; gap: 2px 8px; }
+    .by { font-size: 1.15rem; }
+    .note { font-size: 1.05rem; }
+    .price { font-size: 1.25rem; }
+    .tag-body { padding: 22px 9px 10px; border-radius: 14px 14px 12px 12px; }
+    .hole { top: 8px; width: 11px; height: 11px; margin-left: -5.5px; box-shadow: 0 0 0 3px var(--kraft-2); }
     .pic { aspect-ratio: 1 / 1; }
-    .tag h3 { font-size: 1.2rem; }
-    .claim { padding: 14px; font-size: 1rem; }
+    .tag h3 { font-size: .98rem; }
+    .claim { padding: 11px 6px; font-size: .82rem !important; gap: 5px; }
+    .claim svg { width: 15px; height: 15px; }
+    .tools { top: 5px; left: 6px; }
     .shop { padding: 9px 12px; }
-    .tools button { width: 38px; height: 38px; }
+    .tools button { width: 32px; height: 32px; }
     .undo { padding: 10px 4px; }
     footer { flex-direction: column; align-items: flex-start; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     .foot-links { flex-wrap: wrap; gap: 14px 22px; }
@@ -1028,7 +1043,7 @@ function render() {
         ${w.prio > 0 ? `<span class="ribbon">${I.heart} Herzenswunsch</span>` : ""}
         ${isAdmin ? `<div class="tools"><button data-act="edit" data-id="${w.id}" aria-label="Bearbeiten">${I.edit}</button><button class="del" data-act="del" data-id="${w.id}" aria-label="Löschen">${I.del}</button></div>` : ""}
         <div class="pic">${pic}</div>
-        <h3>${esc(w.titel)}</h3>
+        <h3 title="${esc(w.titel)}">${esc(w.titel)}</h3>
         ${w.notiz ? `<p class="note">${esc(w.notiz)}</p>` : ""}
         ${(w.preis || link) ? `<div class="meta"><span class="price">${esc(euro(w.preis))}</span>${link ? `<a class="shop" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Zum Shop ${I.ext}</a>` : ""}</div>` : ""}
         ${action}
